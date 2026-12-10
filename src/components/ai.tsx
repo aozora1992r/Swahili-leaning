@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, updateProfile } from '../db/db';
-import { handOff, readClipboard, TARGETS, copyText, type HandoffTarget } from '../ai/handoff';
+import { handoffUrl, readClipboard, TARGETS, copyText, type HandoffTarget } from '../ai/handoff';
 import { parseSwaLog } from '../ai/swaLog';
 import { applySwaLog, type ApplyResult } from '../db/actions';
 import { Icon, IconText } from './Icon';
@@ -9,18 +9,36 @@ import { Icon, IconText } from './Icon';
 export function HandoffLauncher({ buildPrompt, voice = false, label = 'Copy prompt & open' }: { buildPrompt: () => Promise<string>; voice?: boolean; label?: string }) {
   const profile = useLiveQuery(() => db.profile.get('me'), []);
   const target: HandoffTarget = profile?.handoffTarget ?? 'chatgpt';
-  const [status, setStatus] = useState('');
-  const [preview, setPreview] = useState('');
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [showPrompt, setShowPrompt] = useState(false);
+  // The prompt is built ahead of time: iOS only allows copying / opening links
+  // synchronously inside the tap, with no await in between.
+  const builder = useRef(buildPrompt);
+  builder.current = buildPrompt;
+  const [prompt, setPrompt] = useState<string | null>(null);
+  const refresh = useCallback(() => {
+    builder.current().then(setPrompt, () => setPrompt(null));
+  }, []);
+  useEffect(refresh, [refresh]);
 
-  const go = async () => {
-    const prompt = await buildPrompt();
-    const r = await handOff(target, prompt);
-    setStatus(
-      r.prefilled
-        ? `Opened ${TARGETS[target].name} with your prompt${r.copied ? ' (also copied)' : ''}.`
-        : r.copied
-          ? `Prompt copied — paste it into ${TARGETS[target].name}.`
-          : 'Could not copy automatically — use “Show prompt” and copy it by hand.',
+  const name = TARGETS[target].name;
+  const { url, prefilled } = handoffUrl(target, prompt ?? '');
+
+  const onOpen = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!prompt) {
+      e.preventDefault();
+      setStatus({ ok: false, text: 'Preparing your prompt… tap again in a second.' });
+      refresh();
+      return;
+    }
+    copyText(prompt).then((copied) =>
+      setStatus(
+        prefilled
+          ? { ok: true, text: `Opening ${name} with your prompt${copied ? ' (also copied)' : ''}.` }
+          : copied
+            ? { ok: true, text: `Prompt copied — paste it into ${name}.` }
+            : { ok: false, text: 'Could not copy automatically — open “Show prompt” and copy it there.' },
+      ),
     );
   };
 
@@ -37,28 +55,48 @@ export function HandoffLauncher({ buildPrompt, voice = false, label = 'Copy prom
           </button>
         ))}
       </div>
-      <button className="btn-primary w-full" onClick={go}>
-        {label} {TARGETS[target].name} <Icon name="send" size={16} className="ml-1 align-[-2px]" />
-      </button>
-      {voice && <p className="text-xs text-slate-500"><IconText name="mic" size={14}>{TARGETS[target].voiceHint}</IconText></p>}
-      {status && <p className="text-sm font-semibold text-kanga-600">{status}</p>}
+      <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary w-full" onPointerDown={refresh} onClick={onOpen}>
+        {label} {name} <Icon name="send" size={16} className="ml-1" />
+      </a>
+      {voice && (
+        <p className="text-xs text-slate-500">
+          <IconText name="mic" size={14}>{TARGETS[target].voiceHint}</IconText>
+        </p>
+      )}
+      {status && <p className={`text-sm font-semibold ${status.ok ? 'text-emerald-600' : 'text-amber-600'}`}>{status.text}</p>}
       <p className="text-xs text-slate-500">
         When you finish, ask the AI for the <b>swa-log</b> (type “END”), copy the whole block and come back to import it below.
       </p>
-      <button
-        className="self-start text-xs font-semibold text-slate-500 underline"
-        onClick={async () => setPreview(preview ? '' : await buildPrompt())}
-      >
-        {preview ? 'Hide prompt' : 'Show prompt'}
+      <button className="self-start text-xs font-semibold text-slate-500 underline" onClick={() => setShowPrompt(!showPrompt)}>
+        {showPrompt ? 'Hide prompt' : 'Show prompt'}
       </button>
-      {preview && (
-        <div className="flex flex-col gap-2">
-          <textarea readOnly className="input h-48 font-mono text-xs" value={preview} />
-          <button className="btn-ghost text-sm" onClick={() => copyText(preview)}>
-            Copy
-          </button>
-        </div>
-      )}
+      {showPrompt && <CopyBox text={prompt ?? 'Preparing…'} />}
+    </div>
+  );
+}
+
+/** Read-only text with a Copy button that confirms ("Copied!") or falls back to manual copy. */
+export function CopyBox({ text }: { text: string }) {
+  const [state, setState] = useState<'idle' | 'ok' | 'fail'>('idle');
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => setState('idle'), [text]);
+  const copy = () => {
+    copyText(text).then((ok) => {
+      setState(ok ? 'ok' : 'fail');
+      if (!ok && ref.current) {
+        ref.current.focus();
+        ref.current.setSelectionRange(0, text.length);
+      }
+      if (ok) setTimeout(() => setState('idle'), 2000);
+    });
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <textarea ref={ref} readOnly className="input h-48 font-mono text-xs" value={text} />
+      <button className={`text-sm ${state === 'ok' ? 'btn bg-emerald-500 text-white' : 'btn-ghost'}`} onClick={copy}>
+        {state === 'ok' ? <IconText name="check">Copied!</IconText> : <IconText name="paste">Copy</IconText>}
+      </button>
+      {state === 'fail' && <p className="text-xs text-amber-600">Couldn’t copy automatically — the text is selected; long-press it and choose Copy.</p>}
     </div>
   );
 }

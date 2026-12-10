@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db/db';
-import { speak, stopAudio, swahiliVoice, playBlob } from '../audio/tts';
-import { Recorder, type Recording } from '../audio/recorder';
+import { db, getProfile } from '../db/db';
+import { speak, stopAudio, swahiliVoice, playBlob, ttsProblem } from '../audio/tts';
+import { Recorder, micErrorMessage, type Recording } from '../audio/recorder';
 import { Icon, IconText } from './Icon';
 import { playSfx } from '../audio/sfx';
 
@@ -27,12 +27,14 @@ export function useAudioAvailable(): { any: boolean; gemini: boolean; device: bo
 
 export function AudioButton({ text, autoPlay = false, size = 'md', label }: { text: string; autoPlay?: boolean; size?: 'sm' | 'md' | 'lg'; label?: string }) {
   const [state, setState] = useState<'idle' | 'loading' | 'playing' | 'none'>('idle');
+  const [why, setWhy] = useState('');
   const played = useRef(false);
   const play = async (rate = 1) => {
     setState('loading');
     const t = setTimeout(() => setState((s) => (s === 'loading' ? 'playing' : s)), 50);
     const src = await speak(text, { rate });
     clearTimeout(t);
+    if (src === 'none') setWhy(ttsProblem(await getProfile()).message || 'No Swahili voice available right now.');
     setState(src === 'none' ? 'none' : 'idle');
   };
   useEffect(() => {
@@ -60,7 +62,7 @@ export function AudioButton({ text, autoPlay = false, size = 'md', label }: { te
           <Icon name="slow" size={20} />
         </button>
       )}
-      {state === 'none' && size !== 'sm' && <span className="basis-full text-center text-xs text-slate-500">No Swahili voice yet — add Gemini audio in Settings.</span>}
+      {state === 'none' && size !== 'sm' && <span className="basis-full text-center text-xs text-slate-500">{why}</span>}
     </span>
   );
 }
@@ -96,7 +98,8 @@ export function RecordButton({ onDone, compact = false }: { onDone?: (r: Recordi
       setSecs(0);
       setState('rec');
     } catch (e) {
-      setErr((e as Error).message || 'Microphone blocked');
+      console.warn('mic', e);
+      setErr(micErrorMessage(e).message);
       setState('error');
     }
   };
@@ -107,14 +110,14 @@ export function RecordButton({ onDone, compact = false }: { onDone?: (r: Recordi
         onClick={toggle}
         className={`btn ${state === 'rec' ? 'bg-rose-500 text-white shadow-[0_4px_0_#9f1239]' : 'bg-white text-rose-600 ring-2 ring-rose-200 shadow-[0_3px_0_#fecdd3] dark:bg-slate-800'} ${compact ? 'px-3 py-2 text-sm' : ''}`}
       >
-        {state === 'rec' ? <IconText name="stop">Stop ({secs}s)</IconText> : <IconText name="mic">Record</IconText>}
+        {state === 'rec' ? <IconText name="stop">Stop ({secs}s)</IconText> : state === 'error' ? <IconText name="mic">Try again</IconText> : <IconText name="mic">Record</IconText>}
       </button>
       {last && state !== 'rec' && (
         <button type="button" className="btn-ghost px-3 py-2 text-sm" onClick={() => playBlob(last.blob)}>
           <IconText name="play" size={16}>My voice</IconText>
         </button>
       )}
-      {state === 'error' && <span className="text-xs text-rose-600">{err}. Allow the microphone in iOS Settings → Safari.</span>}
+      {state === 'error' && <span className="basis-full text-xs text-rose-600">{err}</span>}
     </div>
   );
 }

@@ -21,6 +21,20 @@ describe('Gemini TTS request', () => {
   });
 });
 
+describe('ttsProblem', () => {
+  it('explains a missing setup and a used-up free quota', async () => {
+    const { ttsProblem } = await import('../src/audio/tts');
+    const store: Record<string, string> = {};
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => (store[k] = v) });
+    expect(ttsProblem({ aiMode: 'handoff', geminiKey: '', geminiTtsModel: '' }).kind).toBe('not-set-up');
+    expect(ttsProblem({ aiMode: 'gemini', geminiKey: 'k', geminiTtsModel: 'tts' }).kind).toBe(null);
+    store['tts-blocked-until'] = String(Date.now() + 5 * 60000);
+    const p = ttsProblem({ aiMode: 'gemini', geminiKey: 'k', geminiTtsModel: 'tts' });
+    expect(p.kind).toBe('limit');
+    expect(p.message).toMatch(/not your key/);
+  });
+});
+
 describe('audio cache', () => {
   it('uses versioned keys and purges old clips', async () => {
     expect(audioKey('Habari', 'Kore').startsWith('v2:')).toBe(true);

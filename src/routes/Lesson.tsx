@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { db, getProfile } from '../db/db';
+import { db } from '../db/db';
 import { bump, errorsToRecycle, finishLesson, markErrorDrilled, testOutUnit, type Gain } from '../db/actions';
 import { unitById } from '../content';
 import { buildLesson, buildTestOut, isScored } from '../lesson/builder';
 import { ExerciseView, type Result } from '../components/exercises';
 import { Celebration, ProgressBar, useAudioAvailable } from '../components/ui';
-import { prefetch } from '../audio/tts';
 import { askJson, geminiReady } from '../ai/service';
 import { lessonJsonPrompt } from '../ai/prompts';
 import { buildLearnerContext } from '../ai/context';
@@ -16,17 +15,6 @@ import { XP } from '../game/xp';
 import { Icon, IconText } from '../components/Icon';
 
 type Phase = 'loading' | 'run' | 'done' | 'error';
-
-function textsFor(ex: Exercise[]): string[] {
-  const out: string[] = [];
-  for (const e of ex) {
-    if (e.kind === 'intro') out.push(e.vocab.sw);
-    else if (e.kind === 'quick') out.push(e.item.qSw, e.item.sampleSw);
-    else if (e.kind === 'choose') continue;
-    else out.push(e.sw);
-  }
-  return out;
-}
 
 /** Turn an AI JSON practice set into a temporary unit so the normal lesson builder can use it. */
 function aiUnit(base: Unit, data: any): Unit {
@@ -91,8 +79,7 @@ export default function LessonPage() {
         }
         setQueue(exercises);
         setPhase('run');
-        const p = await getProfile();
-        if (p.aiMode === 'gemini' && p.geminiTtsModel) prefetch(textsFor(exercises).slice(0, 12));
+        // No prefetch: Gemini’s free voice quota is small, so clips are generated only when played.
       } catch (e) {
         setErr((e as Error).message);
         setPhase('error');

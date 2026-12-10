@@ -36,22 +36,51 @@ export async function audioAvailability(): Promise<{ gemini: boolean; device: bo
   return { gemini: p.aiMode === 'gemini' && !!p.geminiKey && !!p.geminiTtsModel, device: !!swahiliVoice() };
 }
 
+/* ───── Why Gemini voice is (not) available — shown to the learner instead of a vague hint ───── */
+
+const BLOCK_KEY = 'tts-blocked-until';
+let lastError = '';
+
+export type TtsProblem = 'not-set-up' | 'limit' | 'error' | null;
+
+export function ttsProblem(p?: { aiMode: string; geminiKey: string; geminiTtsModel: string }): { kind: TtsProblem; message: string } {
+  if (p && (p.aiMode !== 'gemini' || !p.geminiKey || !p.geminiTtsModel)) {
+    return { kind: 'not-set-up', message: p.aiMode === 'gemini' && p.geminiKey ? 'No Gemini voice model found — open Settings → Connect again.' : 'No Swahili voice yet — add Gemini audio in Settings.' };
+  }
+  const until = Number(localStorage.getItem(BLOCK_KEY) || 0);
+  if (until > Date.now()) {
+    const mins = Math.ceil((until - Date.now()) / 60000);
+    return { kind: 'limit', message: `Gemini’s free voice limit is used up for now (not your key). Saved clips still play; new ones in ~${mins} min.` };
+  }
+  if (lastError) return { kind: 'error', message: `Gemini voice failed: ${lastError}` };
+  return { kind: null, message: '' };
+}
+
+function blockTts(minutes: number) {
+  localStorage.setItem(BLOCK_KEY, String(Date.now() + minutes * 60000));
+}
+
 async function getBlob(text: string, allowGenerate: boolean): Promise<{ blob: Blob | null; source: AudioSource }> {
   const p = await getProfile();
   const key = audioKey(text, p.geminiVoice);
   const cached = await db.audio.get(key);
   if (cached) return { blob: cached.blob, source: 'cache' };
   if (!allowGenerate || p.aiMode !== 'gemini' || !p.geminiKey || !p.geminiTtsModel) return { blob: null, source: 'none' };
+  if (ttsProblem().kind === 'limit') return { blob: null, source: 'none' };
   if (!inflight.has(key)) {
     inflight.set(
       key,
       synthesize(p.geminiKey, p.geminiTtsModel, text, p.geminiVoice)
         .then(async (blob) => {
+          lastError = '';
           await db.audio.put({ key, blob, at: Date.now() });
           return blob;
         })
-        .catch((e) => {
+        .catch((e: { status?: number; message?: string }) => {
           console.warn('TTS failed', e);
+          // 429 = free-tier quota. Pause generation instead of hammering the API.
+          if (e?.status === 429) blockTts(30);
+          else lastError = (e?.message ?? 'unknown error').slice(0, 140);
           return null;
         })
         .finally(() => inflight.delete(key)),

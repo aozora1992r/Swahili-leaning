@@ -25,33 +25,49 @@ export const TARGETS: Record<HandoffTarget, { name: string; voiceHint: string; u
 
 const MAX_URL_PROMPT = 6000;
 
-export async function copyText(text: string): Promise<boolean> {
+/**
+ * Copy text. Must be called directly inside a tap handler (no await before it) — iOS refuses
+ * clipboard writes that happen after an await.
+ */
+export function copyText(text: string): Promise<boolean> {
+  // Start the modern API first, synchronously inside the tap (iOS 13.4+).
+  const modern = navigator.clipboard?.writeText
+    ? navigator.clipboard.writeText(text).then(
+        () => true,
+        () => false,
+      )
+    : Promise.resolve(false);
+  // Legacy path, also synchronous, for browsers without (or refusing) the Clipboard API.
+  let legacy = false;
   try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Fallback for older iOS: hidden textarea + execCommand.
     const ta = document.createElement('textarea');
     ta.value = text;
-    ta.setAttribute('readonly', '');
+    ta.contentEditable = 'true';
     ta.style.position = 'fixed';
+    ta.style.top = '0';
     ta.style.opacity = '0';
+    ta.style.fontSize = '16px'; // avoid iOS zoom
     document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
+    const range = document.createRange();
+    range.selectNodeContents(ta);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    ta.setSelectionRange(0, text.length);
+    legacy = document.execCommand('copy');
     ta.remove();
-    return ok;
+    sel?.removeAllRanges();
+  } catch {
+    legacy = false;
   }
+  return modern.then((ok) => ok || legacy);
 }
 
-/** Copies the prompt, then opens the target app/site. Returns whether the URL carries the prompt. */
-export async function handOff(target: HandoffTarget, prompt: string): Promise<{ copied: boolean; prefilled: boolean }> {
-  const copied = await copyText(prompt);
+/** The URL that opens the target, with the prompt pre-filled when it fits. */
+export function handoffUrl(target: HandoffTarget, prompt: string): { url: string; prefilled: boolean } {
   const t = TARGETS[target];
   const prefilled = t.prefill && prompt.length <= MAX_URL_PROMPT;
-  const url = prefilled ? t.url(prompt) : t.url('');
-  window.open(url, '_blank', 'noopener');
-  return { copied, prefilled };
+  return { url: prefilled ? t.url(prompt) : t.url(''), prefilled };
 }
 
 export async function readClipboard(): Promise<string | null> {

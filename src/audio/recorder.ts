@@ -6,6 +6,53 @@ export interface Recording {
   seconds: number;
 }
 
+/*
+ * One shared microphone stream, reused between recordings and released after a minute of no use.
+ * iOS home-screen apps can refuse repeated getUserMedia calls even after the user allowed the mic,
+ * so asking once per session is more reliable than asking on every tap.
+ */
+let shared: MediaStream | null = null;
+let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+const IDLE_MS = 60_000;
+
+function live(s: MediaStream | null): s is MediaStream {
+  return !!s && s.getAudioTracks().some((t) => t.readyState === 'live');
+}
+
+async function acquireStream(): Promise<MediaStream> {
+  clearTimeout(releaseTimer);
+  if (live(shared)) return shared;
+  shared = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  return shared;
+}
+
+function scheduleRelease() {
+  clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(releaseMic, IDLE_MS);
+}
+
+/** Turn the microphone off now (e.g. when leaving a screen). */
+export function releaseMic() {
+  clearTimeout(releaseTimer);
+  shared?.getTracks().forEach((t) => t.stop());
+  shared = null;
+}
+
+export type MicProblem = 'denied' | 'no-mic' | 'busy' | 'other';
+
+/** Turn a getUserMedia / MediaRecorder error into something a learner can act on. */
+export function micErrorMessage(e: unknown): { kind: MicProblem; message: string } {
+  const name = (e as { name?: string })?.name ?? '';
+  if (name === 'NotAllowedError' || name === 'SecurityError')
+    return {
+      kind: 'denied',
+      message: 'The microphone was blocked. Tap “Try again”. If it keeps failing: iPhone Settings → Apps → Safari → Microphone → Allow, then close and reopen the app.',
+    };
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return { kind: 'no-mic', message: 'No microphone was found on this device.' };
+  if (name === 'NotReadableError' || name === 'AbortError') return { kind: 'busy', message: 'The microphone is busy (a call or another app?). Close it and tap “Try again”.' };
+  return { kind: 'other', message: 'Recording could not start. Tap “Try again”.' };
+}
+
 export class Recorder {
   private rec: MediaRecorder | null = null;
   private chunks: BlobPart[] = [];
@@ -17,7 +64,7 @@ export class Recorder {
   }
 
   async start(): Promise<void> {
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    this.stream = await acquireStream();
     const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported?.(m));
     this.rec = new MediaRecorder(this.stream, mime ? { mimeType: mime } : undefined);
     this.chunks = [];
@@ -32,8 +79,8 @@ export class Recorder {
       const rec = this.rec;
       rec.onstop = () => {
         const blob = new Blob(this.chunks, { type: rec.mimeType || 'audio/mp4' });
-        this.stream?.getTracks().forEach((t) => t.stop());
         this.rec = null;
+        scheduleRelease();
         resolve({ blob, seconds: (performance.now() - this.started) / 1000 });
       };
       rec.stop();
@@ -46,8 +93,8 @@ export class Recorder {
     } catch {
       /* ignore */
     }
-    this.stream?.getTracks().forEach((t) => t.stop());
     this.rec = null;
+    scheduleRelease();
   }
 }
 
