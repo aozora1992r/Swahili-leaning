@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { requestPersistence } from './db/db';
 import { startOfDay } from './db/actions';
+import { purgeLegacyAudio } from './audio/tts';
 import { Toast } from './components/ui';
 import { Icon } from './components/Icon';
 import TodayPage from './routes/Today';
@@ -58,6 +59,7 @@ export default function App() {
   const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
   useEffect(() => {
     requestPersistence();
+    purgeLegacyAudio().catch(() => {});
     startOfDay().then((r) => {
       if (r.usedFreezes) setToast({ icon: 'freeze', text: 'Streak Freeze used — your streak is safe!' });
       else if (r.broken) setToast({ icon: 'dumbbell', text: 'Your streak reset — start a new one today!' });

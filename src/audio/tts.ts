@@ -9,8 +9,18 @@ import { hashStr } from '../lib/date';
 let current: HTMLAudioElement | null = null;
 const inflight = new Map<string, Promise<Blob | null>>();
 
+/** Bump when the way audio is generated changes, so old clips are regenerated. */
+const AUDIO_VERSION = 'v2';
+
 export function audioKey(text: string, voice: string): string {
-  return `${voice}:${hashStr(text.trim().toLowerCase())}:${text.length}`;
+  return `${AUDIO_VERSION}:${voice}:${hashStr(text.trim().toLowerCase())}:${text.length}`;
+}
+
+/** Delete clips from older generation versions (e.g. v1 clips that read the prompt aloud). */
+export async function purgeLegacyAudio(): Promise<number> {
+  const old = (await db.audio.toCollection().primaryKeys()).filter((k) => !String(k).startsWith(`${AUDIO_VERSION}:`));
+  if (old.length) await db.audio.bulkDelete(old);
+  return old.length;
 }
 
 export function swahiliVoice(): SpeechSynthesisVoice | null {

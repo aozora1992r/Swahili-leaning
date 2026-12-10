@@ -90,10 +90,14 @@ export async function generateText(
   return text;
 }
 
-/** Text-to-speech → WAV Blob. */
+/**
+ * Text-to-speech → WAV Blob.
+ * Only the Swahili text itself is sent: TTS models may read any instruction aloud.
+ * Speed is handled on playback (slow button).
+ */
 export async function synthesize(key: string, model: string, text: string, voice = 'Kore'): Promise<Blob> {
   const body = {
-    contents: [{ role: 'user', parts: [{ text: `Read this Swahili aloud clearly, at a natural but slightly slow East African pace:\n${text}` }] }],
+    contents: [{ role: 'user', parts: [{ text }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
