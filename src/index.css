@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand-50: #fffbeb;
+  --color-sand-100: #fef3c7;
+  --color-kanga-500: #0f766e;
+  --color-kanga-600: #0d5f59;
+  --color-kanga-700: #0b4d48;
+  --color-sun-400: #fbbf24;
+  --color-sun-500: #f59e0b;
+  --color-fire-500: #f97316;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-sand-50);
+  color: #1f2937;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+@media (prefers-color-scheme: dark) {
+  body { background: #0b1215; color: #e5e7eb; }
+}
+
+.safe-top { padding-top: max(env(safe-area-inset-top), 12px); }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
+
+@utility card { @apply rounded-2xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold transition active:translate-y-[2px] disabled:opacity-40 disabled:active:translate-y-0; }
+@utility btn-primary { @apply btn bg-kanga-500 text-white shadow-[0_4px_0_var(--color-kanga-700)] active:shadow-none; }
+@utility btn-sun { @apply btn bg-sun-400 text-slate-900 shadow-[0_4px_0_#b45309] active:shadow-none; }
+@utility btn-ghost { @apply btn bg-white text-slate-700 ring-2 ring-slate-200 shadow-[0_3px_0_#e2e8f0] active:shadow-none dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 dark:shadow-[0_3px_0_#334155]; }
+@utility btn-danger { @apply btn bg-rose-500 text-white shadow-[0_4px_0_#9f1239] active:shadow-none; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; }
+@utility option { @apply w-full rounded-2xl bg-white px-4 py-3 text-left font-semibold ring-2 ring-slate-200 shadow-[0_3px_0_#e2e8f0] transition active:translate-y-[2px] active:shadow-none dark:bg-slate-800 dark:ring-slate-700 dark:shadow-[0_3px_0_#334155]; }
+@utility option-selected { @apply ring-kanga-500 bg-teal-50 dark:bg-teal-950; }
+@utility option-correct { @apply ring-emerald-500 bg-emerald-50 dark:bg-emerald-950; }
+@utility option-wrong { @apply ring-rose-400 bg-rose-50 dark:bg-rose-950; }
+@utility input { @apply w-full rounded-2xl bg-white px-4 py-3 text-base ring-2 ring-slate-200 outline-none focus:ring-kanga-500 dark:bg-slate-800 dark:ring-slate-700; }
+
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+.animate-pop { animation: pop .45s ease-out both; }
+@keyframes rise { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
+.animate-rise { animation: rise .3s ease-out both; }
+@keyframes flame { 0%,100% { transform: scale(1) rotate(-2deg) } 50% { transform: scale(1.08) rotate(2deg) } }
+.animate-flame { animation: flame 1.6s ease-in-out infinite; display: inline-block; }

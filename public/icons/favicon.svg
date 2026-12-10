@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <circle cx="256" cy="210" r="92" fill="#fbbf24"/>
+  <path d="M40 360 Q256 250 472 360 L472 512 L40 512 Z" fill="#065f46"/>
+  <path d="M150 330 q30 -60 60 0 M300 320 q40 -80 80 0" stroke="#fffbeb" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <text x="256" y="455" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="#fffbeb" text-anchor="middle">Sw</text>
+</svg>
