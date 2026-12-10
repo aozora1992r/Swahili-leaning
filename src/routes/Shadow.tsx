@@ -8,6 +8,7 @@ import { AudioButton, Celebration, ProgressBar, RecordButton, useAudioAvailable 
 import { evaluateSpeech, geminiReady, type SpeechEval } from '../ai/service';
 import type { Recording } from '../audio/recorder';
 import type { Sentence } from '../types';
+import { Icon, IconText } from '../components/Icon';
 
 const ROUND = 10;
 
@@ -44,7 +45,7 @@ export default function ShadowPage() {
 
   if (!items.length) return <div className="grid h-[80vh] place-items-center text-slate-400">Loading…</div>;
   if (done !== null)
-    return <Celebration emoji="🦜" title="Shadowing done!" lines={[`${items.length} sentences`, `+${done} XP`, 'Your ear and mouth thank you 👂👄']} onClose={() => nav('/', { replace: true })} />;
+    return <Celebration icon="parrot" title="Shadowing done!" lines={[`${items.length} sentences`, `+${done} XP`, 'Your ear and mouth thank you']} onClose={() => nav('/', { replace: true })} />;
 
   const s = items[i];
   const next = async () => {
@@ -62,12 +63,12 @@ export default function ShadowPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col gap-4 px-4 pb-32">
       <div className="safe-top flex items-center gap-3">
-        <button aria-label="Quit" className="text-2xl text-slate-400" onClick={() => nav(-1)}>
-          ✕
+        <button aria-label="Quit" className="text-slate-400" onClick={() => nav(-1)}>
+          <Icon name="cross" size={26} />
         </button>
         <ProgressBar value={i / items.length} color="bg-orange-400" />
       </div>
-      <div className="text-sm font-bold uppercase tracking-wide text-orange-500">🦜 Shadowing {i + 1}/{items.length}</div>
+      <div className="text-sm font-bold uppercase tracking-wide text-orange-500"><IconText name="parrot" size={16}>Shadowing {i + 1}/{items.length}</IconText></div>
       {!audio.any && (
         <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
           No Swahili voice available yet — read the sentence aloud instead, or add a free Gemini key in Settings to get audio. You can also shadow any Easy Swahili video in the Listen tab.
@@ -88,7 +89,7 @@ export default function ShadowPage() {
       </div>
       <ol className="ml-5 list-decimal text-sm text-slate-600 dark:text-slate-300">
         <li>Listen once. Then play again and speak <b>at the same time</b>, copying rhythm and melody.</li>
-        <li>Record yourself, then compare with ▶︎ My voice.</li>
+        <li>Record yourself, then compare with “My voice”.</li>
       </ol>
       <div className="flex justify-center">
         <RecordButton
@@ -114,7 +115,7 @@ export default function ShadowPage() {
             }
           }}
         >
-          {busy ? 'Listening…' : '🤖 Rate my pronunciation'}
+          {busy ? 'Listening…' : <IconText name="bot">Rate my pronunciation</IconText>}
         </button>
       )}
       {evalRes && (

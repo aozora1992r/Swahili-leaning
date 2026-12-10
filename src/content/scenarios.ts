@@ -1,7 +1,7 @@
 /** Conversation Partner role-plays set in everyday Kenya. */
 export interface Scenario {
   id: string;
-  emoji: string;
+  icon: string;
   title: string;
   level: 'A2' | 'B1' | 'B2';
   unit?: string;
@@ -16,7 +16,7 @@ export interface Scenario {
 export const SCENARIOS: Scenario[] = [
   {
     id: 'cafe',
-    emoji: '☕',
+    icon: 'coffee',
     title: 'Café with a friend',
     level: 'A2',
     unit: 'A1',
@@ -29,7 +29,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'matatu',
-    emoji: '🚐',
+    icon: 'bus',
     title: 'Taking a matatu',
     level: 'A2',
     unit: 'A9',
@@ -42,7 +42,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'sokoni',
-    emoji: '🥭',
+    icon: 'market',
     title: 'Bargaining at the market',
     level: 'A2',
     unit: 'A8',
@@ -55,7 +55,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'mpesa',
-    emoji: '📱',
+    icon: 'smartphone',
     title: 'At the M-Pesa agent',
     level: 'A2',
     unit: 'A13',
@@ -68,7 +68,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'hospitali',
-    emoji: '🏥',
+    icon: 'hospital',
     title: 'At the clinic',
     level: 'A2',
     unit: 'A11',
@@ -81,7 +81,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'landlord',
-    emoji: '🏠',
+    icon: 'home',
     title: 'Calling the landlord',
     level: 'B1',
     unit: 'A10',
@@ -94,7 +94,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'kazini',
-    emoji: '💼',
+    icon: 'briefcase',
     title: 'Small talk at work',
     level: 'B1',
     setup: 'Monday morning at the office. A colleague asks about your weekend and what you think about the news.',
@@ -106,7 +106,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'simu',
-    emoji: '☎️',
+    icon: 'phone',
     title: 'Phone call & message',
     level: 'B1',
     unit: 'A14',
@@ -119,7 +119,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'habari',
-    emoji: '📻',
+    icon: 'radio',
     title: 'Discussing the news',
     level: 'B2',
     unit: 'C1',

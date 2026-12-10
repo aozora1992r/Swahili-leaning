@@ -3,6 +3,7 @@ import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-do
 import { requestPersistence } from './db/db';
 import { startOfDay } from './db/actions';
 import { Toast } from './components/ui';
+import { Icon } from './components/Icon';
 import TodayPage from './routes/Today';
 import PathPage from './routes/Path';
 import UnitPage from './routes/Unit';
@@ -19,11 +20,11 @@ import CardsPage from './routes/Cards';
 import ImportPage from './routes/Import';
 
 const NAV = [
-  { to: '/', label: 'Today', icon: '☀️' },
-  { to: '/path', label: 'Path', icon: '🗺️' },
-  { to: '/review', label: 'Review', icon: '🔁' },
-  { to: '/speak', label: 'Speak', icon: '🗣️' },
-  { to: '/me', label: 'Me', icon: '🦁' },
+  { to: '/', label: 'Today', icon: 'today' },
+  { to: '/path', label: 'Path', icon: 'path' },
+  { to: '/review', label: 'Review', icon: 'review' },
+  { to: '/speak', label: 'Speak', icon: 'speak' },
+  { to: '/me', label: 'Me', icon: 'me' },
 ];
 
 function BottomNav() {
@@ -42,7 +43,7 @@ function BottomNav() {
           >
             {({ isActive }) => (
               <>
-                <span className={`text-2xl transition ${isActive ? 'scale-110' : 'grayscale'}`}>{n.icon}</span>
+                <Icon name={n.icon} size={24} strokeWidth={isActive ? 2.6 : 2} className={`transition ${isActive ? 'scale-110' : ''}`} />
                 {n.label}
               </>
             )}
@@ -54,18 +55,25 @@ function BottomNav() {
 }
 
 export default function App() {
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
   useEffect(() => {
     requestPersistence();
     startOfDay().then((r) => {
-      if (r.usedFreezes) setToast(`🧊 Streak Freeze used — your streak is safe!`);
-      else if (r.broken) setToast('Your streak reset — start a new one today! 💪');
-      else if (r.grantedFreeze) setToast('🧊 You got a new Streak Freeze for this week.');
+      if (r.usedFreezes) setToast({ icon: 'freeze', text: 'Streak Freeze used — your streak is safe!' });
+      else if (r.broken) setToast({ icon: 'dumbbell', text: 'Your streak reset — start a new one today!' });
+      else if (r.grantedFreeze) setToast({ icon: 'freeze', text: 'You got a new Streak Freeze for this week.' });
     });
   }, []);
   return (
     <HashRouter>
-      {toast && <Toast onClose={() => setToast('')}>{toast}</Toast>}
+      {toast && (
+        <Toast onClose={() => setToast(null)}>
+          <span className="inline-flex items-center gap-2">
+            <Icon name={toast.icon} size={18} />
+            {toast.text}
+          </span>
+        </Toast>
+      )}
       <main className="mx-auto min-h-full max-w-md pb-28">
         <Routes>
           <Route path="/" element={<TodayPage />} />

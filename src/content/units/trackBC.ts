@@ -9,7 +9,7 @@ export const B1 = unit({
   title: '"who / which" with amba-',
   titleSw: 'Ambaye, ambacho…',
   scene: 'describing people and things in longer sentences',
-  emoji: '🔗',
+  icon: 'link',
   jica: 'Beyond the JICA books (builds on Ⅰ 3.2.13 relatives)',
   grammar: [
     {
@@ -66,7 +66,7 @@ export const B2 = unit({
   title: 'Telling stories & reporting',
   titleSw: 'Alisema kwamba…',
   scene: 'retelling what people said, linking ideas smoothly',
-  emoji: '💬',
+  icon: 'chat',
   jica: 'Beyond the JICA books',
   grammar: [
     {
@@ -133,7 +133,7 @@ export const B3 = unit({
   title: 'Street Swahili & Sheng (recognise)',
   titleSw: 'Sheng',
   scene: 'understanding young people, matatu crews and social media in Nairobi',
-  emoji: '🎧',
+  icon: 'listen',
   jica: 'Not in the JICA books — Nairobi street language',
   grammar: [
     {
@@ -195,7 +195,7 @@ export const C1 = unit({
   title: 'News: politics & economy',
   titleSw: 'Habari: Siasa na Uchumi',
   scene: 'radio and TV news about government, prices and jobs',
-  emoji: '📰',
+  icon: 'news',
   jica: 'Beyond the JICA books — use with BBC Swahili / DW Kiswahili / NHK Swahili',
   grammar: [
     {
@@ -259,7 +259,7 @@ export const C2 = unit({
   title: 'News: society, weather & health',
   titleSw: 'Habari: Jamii na Hali ya Hewa',
   scene: 'weather reports, floods and drought, health and education news',
-  emoji: '🌦️',
+  icon: 'weather',
   jica: 'Beyond the JICA books — use with BBC Swahili / DW Kiswahili',
   grammar: [
     {
@@ -318,7 +318,7 @@ export const C3 = unit({
   title: 'Proverbs & formal speech',
   titleSw: 'Methali',
   scene: 'speeches, sermons, elders, and opinions on radio talk shows',
-  emoji: '🦉',
+  icon: 'owl',
   jica: 'Beyond the JICA books',
   grammar: [
     {

@@ -7,6 +7,7 @@ import { BADGES } from '../game/badges';
 import { levelFromXp } from '../game/xp';
 import { statsFrom } from '../ai/context';
 import { AudioButton, ProgressBar, Ring, TopBar } from '../components/ui';
+import { Icon, IconText } from '../components/Icon';
 
 export default function MePage() {
   const d = useLiveQuery(async () => {
@@ -41,7 +42,7 @@ export default function MePage() {
 
   return (
     <div>
-      <TopBar title="Me" back={false} right={<Link to="/settings" className="text-2xl">⚙️</Link>} />
+      <TopBar title="Me" back={false} right={<Link to="/settings" className="text-slate-500" aria-label="Settings"><Icon name="settings" size={26} /></Link>} />
       <div className="flex flex-col gap-4 px-4">
         <section className="card flex flex-col gap-4 p-4">
           <div className="flex items-center gap-4">
@@ -58,15 +59,15 @@ export default function MePage() {
           </div>
           {(
             [
-              ['📚 Known phrases', cefr.parts.vocab, `${d.cards.filter((c) => c.state === 2 && c.stability >= 7).length}`],
-              ['🧩 Grammar units mastered', cefr.parts.grammar, `${d.progress.filter((p) => p.level >= 3).length}`],
-              ['🗣️ Speaking time', cefr.parts.speaking, `${Math.round(d.speak)} min`],
-              ['🎧 Listening time', cefr.parts.listening, `${Math.round(d.listen)} min`],
+              ['library', 'Known phrases', cefr.parts.vocab, `${d.cards.filter((c) => c.state === 2 && c.stability >= 7).length}`],
+              ['puzzle', 'Grammar units mastered', cefr.parts.grammar, `${d.progress.filter((p) => p.level >= 3).length}`],
+              ['speak', 'Speaking time', cefr.parts.speaking, `${Math.round(d.speak)} min`],
+              ['listen', 'Listening time', cefr.parts.listening, `${Math.round(d.listen)} min`],
             ] as const
-          ).map(([label, v, n]) => (
+          ).map(([ic, label, v, n]) => (
             <div key={label}>
               <div className="flex justify-between text-sm font-semibold">
-                <span>{label}</span>
+                <IconText name={ic}>{label}</IconText>
                 <span className="text-slate-500">{n}</span>
               </div>
               <ProgressBar value={v} className="mt-1 h-2" />
@@ -76,7 +77,7 @@ export default function MePage() {
 
         <section className="grid grid-cols-3 gap-3 text-center">
           <div className="card p-3">
-            <div className="text-2xl font-black text-orange-500">🔥{d.profile.streak}</div>
+            <div className="text-2xl font-black text-orange-500"><IconText name="flame" size={22}>{d.profile.streak}</IconText></div>
             <div className="text-xs text-slate-500">best {d.profile.longestStreak}</div>
           </div>
           <div className="card p-3">
@@ -113,7 +114,7 @@ export default function MePage() {
         </section>
 
         <section className="card p-4">
-          <h2 className="mb-2 font-black">👻 Ghost league</h2>
+          <h2 className="mb-2 font-black"><IconText name="ghost">Ghost league</IconText></h2>
           <p className="mb-3 text-xs text-slate-500">Race against last week’s you.</p>
           {(
             [
@@ -129,7 +130,7 @@ export default function MePage() {
               <ProgressBar value={xp / Math.max(1, d.xpThis, d.xpLast)} color={c} className="h-2" />
             </div>
           ))}
-          <div className="text-sm font-bold">{d.xpThis >= d.xpLast ? (d.xpThis ? '🏆 You’re ahead of your ghost!' : 'Start the week strong!') : `${d.xpLast - d.xpThis} XP to beat your ghost`}</div>
+          <div className="text-sm font-bold">{d.xpThis >= d.xpLast ? (d.xpThis ? <IconText name="trophy" size={16}>You’re ahead of your ghost!</IconText> : 'Start the week strong!') : `${d.xpLast - d.xpThis} XP to beat your ghost`}</div>
         </section>
 
         <section className="card p-4">
@@ -139,7 +140,7 @@ export default function MePage() {
               const has = d.profile!.badges.includes(b.id);
               return (
                 <div key={b.id} className={`flex flex-col items-center gap-1 rounded-2xl p-2 text-center ${has ? 'bg-amber-50 dark:bg-amber-950' : 'opacity-40 grayscale'}`}>
-                  <div className="text-3xl">{b.emoji}</div>
+                  <Icon name={b.icon} size={30} className={has ? 'text-amber-500' : ''} />
                   <div className="text-[11px] font-bold leading-tight">{b.name}</div>
                   <div className="text-[10px] leading-tight text-slate-500">{b.desc}</div>
                 </div>
@@ -149,7 +150,7 @@ export default function MePage() {
         </section>
 
         <section id="errors" className="card p-4">
-          <h2 className="mb-1 font-black">✏️ My mistakes</h2>
+          <h2 className="mb-1 font-black"><IconText name="pencil">My mistakes</IconText></h2>
           <p className="mb-3 text-xs text-slate-500">Collected from conversations and lessons. Each comes back as a “say it correctly” drill until you get it right twice.</p>
           {!!d.tags.length && (
             <div className="mb-3 flex flex-wrap gap-1">
@@ -169,10 +170,10 @@ export default function MePage() {
                   <div className="font-bold">{e.correct}</div>
                   {e.note && <div className="text-xs text-slate-500">{e.note}</div>}
                 </div>
-                <span className="text-xs">{e.drilled >= 2 ? '✅' : `${e.drilled}/2`}</span>
+                <span className="text-xs">{e.drilled >= 2 ? <Icon name="checkCircle" size={16} className="text-emerald-500" /> : `${e.drilled}/2`}</span>
               </div>
             ))}
-            {!d.errors.length && <div className="text-sm text-slate-500">No mistakes logged yet. Talk more — mistakes are how you learn! 💪</div>}
+            {!d.errors.length && <div className="text-sm text-slate-500">No mistakes logged yet. Talk more — mistakes are how you learn!</div>}
           </div>
         </section>
       </div>

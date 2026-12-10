@@ -8,6 +8,7 @@ import { previewIntervals, State } from '../srs/fsrs';
 import { AudioButton, Celebration, Empty, ProgressBar, RecordButton, TopBar, useAudioAvailable } from '../components/ui';
 import { XP } from '../game/xp';
 import type { CardRow } from '../types';
+import { Icon, IconText } from '../components/Icon';
 
 type Mode = 'listen' | 'speak' | 'cloze';
 
@@ -30,7 +31,7 @@ function CardView({ card, mode, audioOk, onRate }: { card: CardRow; mode: Mode; 
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="text-sm font-bold uppercase tracking-wide text-kanga-500">
-        {mode === 'listen' ? '🎧 Listen · what does it mean?' : mode === 'speak' ? '🗣️ Say it in Swahili' : '📝 Which phrase fits? (say it)'}
+        {mode === 'listen' ? <IconText name="listen">Listen · what does it mean?</IconText> : mode === 'speak' ? <IconText name="speak">Say it in Swahili</IconText> : <IconText name="notebook">Which phrase fits? (say it)</IconText>}
       </div>
       <div className="card flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-center">
         {mode === 'listen' && (
@@ -63,7 +64,7 @@ function CardView({ card, mode, audioOk, onRate }: { card: CardRow; mode: Mode; 
                 <div className="text-slate-500">{card.exEn}</div>
               </div>
             )}
-            {card.note && <div className="text-xs text-amber-700 dark:text-amber-300">🇰🇪 {card.note}</div>}
+            {card.note && <div className="text-xs text-amber-700 dark:text-amber-300"><IconText name="compass" size={14}>{card.note}</IconText></div>}
           </div>
         )}
       </div>
@@ -122,7 +123,7 @@ function Session() {
       <div>
         <TopBar title="Review" />
         <div className="px-4">
-          <Empty emoji="🌴" title="Nothing to review right now">
+          <Empty icon="palm" title="Nothing to review right now">
             Do a lesson or import words from a conversation — new cards appear here.
           </Empty>
         </div>
@@ -155,9 +156,9 @@ function Session() {
   if (end)
     return (
       <Celebration
-        emoji="🧠"
+        icon="brain"
         title="Review done!"
-        lines={[`${done} cards reviewed`, `+${end.xp} XP`, ...(end.streakExtended ? ['🔥 Streak extended!'] : []), ...end.questsDone.map((q) => `✅ ${q}`), ...end.badges.map((b) => `${b.emoji} ${b.name}`)]}
+        lines={[`${done} cards reviewed`, `+${end.xp} XP`, ...(end.streakExtended ? [<IconText key="s" name="flame">Streak extended!</IconText>] : []), ...end.questsDone.map((q) => <IconText key={q} name="checkCircle">{q}</IconText>), ...end.badges.map((b) => <IconText key={b.id} name={b.icon}>{b.name}</IconText>)]}
         onClose={() => nav('/', { replace: true })}
       />
     );
@@ -166,15 +167,15 @@ function Session() {
   return (
     <div className="flex min-h-[100dvh] flex-col px-4 pb-32">
       <div className="safe-top flex items-center gap-3 pb-3">
-        <button aria-label="Quit" className="text-2xl text-slate-400" onClick={() => (done ? finishSession(done) : nav(-1))}>
-          ✕
+        <button aria-label="Quit" className="text-slate-400" onClick={() => (done ? finishSession(done) : nav(-1))}>
+          <Icon name="cross" size={26} />
         </button>
         <ProgressBar value={idx / queue.length} color="bg-sky-500" />
         <span className="text-sm font-bold text-slate-400">
           {idx + 1}/{queue.length}
         </span>
       </div>
-      {card.introduced === 0 && <div className="mb-2 chip self-start bg-emerald-100 text-emerald-700">✨ New card</div>}
+      {card.introduced === 0 && <div className="mb-2 chip self-start bg-emerald-100 text-emerald-700"><IconText name="sparkles" size={14}>New card</IconText></div>}
       <CardView key={card.id + idx} card={card} mode={modeFor(card)} audioOk={audio.any} onRate={onRate} />
     </div>
   );
@@ -205,13 +206,13 @@ export default function ReviewPage({ session = false }: { session?: boolean }) {
           </div>
         </div>
         <button className="btn-primary" onClick={() => nav('/review/session')}>
-          Start review 🔁
+          <IconText name="review">Start review</IconText>
         </button>
         <p className="text-xs text-slate-500">
           Spaced repetition (FSRS): each card comes back just before you’d forget it. {c?.queued ?? 0} cards waiting in the new-card queue · limit {profile?.newPerDay ?? 15}/day (change in Settings).
         </p>
         <Link to="/cards" className="btn-ghost">
-          🃏 Flashcard Creator & deck
+          <IconText name="cards">Flashcard Creator & deck</IconText>
         </Link>
         <h2 className="mt-2 font-black">Recently added</h2>
         <div className="card divide-y divide-slate-100 dark:divide-slate-800">

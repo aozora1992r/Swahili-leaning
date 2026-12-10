@@ -12,6 +12,7 @@ import { chatTurn, type ChatTurn } from '../ai/service';
 import type { GMessage } from '../ai/gemini';
 import type { Recording } from '../audio/recorder';
 import type { SwaLog } from '../ai/swaLog';
+import { Icon, IconText } from '../components/Icon';
 
 interface Msg {
   who: 'ai' | 'me';
@@ -47,7 +48,7 @@ function GeminiChat({ id }: { id: string }) {
     try {
       const { turn, userMsg, modelMsg } = await chatTurn(s, ctx, history, input);
       setHistory((h) => [...h, userMsg, modelMsg]);
-      setMsgs((m) => [...m, { who: 'me', sw: turn.heard || input.text || '🎙️', correction: turn.correction }, { who: 'ai', sw: turn.reply_sw, en: turn.reply_en }]);
+      setMsgs((m) => [...m, { who: 'me', sw: turn.heard || input.text || '…', correction: turn.correction }, { who: 'ai', sw: turn.reply_sw, en: turn.reply_en }]);
       if (turn.correction) fixes.current.push(turn.correction);
       words.current.push(...turn.new_words);
       setText('');
@@ -76,7 +77,7 @@ function GeminiChat({ id }: { id: string }) {
   if (finished)
     return (
       <Celebration
-        emoji={s.emoji}
+        icon={s.icon}
         title="Mazungumzo mazuri!"
         lines={[`+${finished.xp} XP`, `${finished.cards} new phrases queued`, `${finished.errors} corrections saved for review`]}
         onClose={() => nav('/', { replace: true })}
@@ -86,7 +87,7 @@ function GeminiChat({ id }: { id: string }) {
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <TopBar
-        title={`${s.emoji} ${s.title}`}
+        title={<IconText name={s.icon}>{s.title}</IconText>}
         right={
           <button className="chip bg-rose-100 py-2 text-rose-700" onClick={end} disabled={msgs.length < 3}>
             End
@@ -110,7 +111,7 @@ function GeminiChat({ id }: { id: string }) {
             </div>
             {m.correction && (
               <div className="max-w-[85%] rounded-2xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-                ✏️ <b>{m.correction.correct}</b>
+                <IconText name="pencil" size={14}><b>{m.correction.correct}</b></IconText>
                 {m.correction.note && <div className="text-xs">{m.correction.note}</div>}
               </div>
             )}
@@ -131,7 +132,7 @@ function GeminiChat({ id }: { id: string }) {
           <div className="flex gap-2">
             <input className="input" placeholder="…or type in Swahili" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && text.trim() && send({ text })} />
             <button className="btn-primary px-4" disabled={!text.trim() || busy} onClick={() => send({ text })}>
-              ➤
+              <Icon name="send" size={20} />
             </button>
           </div>
           <div className="text-[11px] text-slate-400">Tip: phrases to try — {s.phrases.join(' · ')}</div>
@@ -145,7 +146,7 @@ function HandoffChat({ id }: { id: string }) {
   const s = scenarioById(id)!;
   return (
     <div>
-      <TopBar title={`${s.emoji} ${s.title}`} />
+      <TopBar title={<IconText name={s.icon}>{s.title}</IconText>} />
       <div className="flex flex-col gap-4 px-4">
         <div className="card flex flex-col gap-2 p-4">
           <div className="text-sm text-slate-500">{s.setup}</div>

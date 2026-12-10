@@ -6,6 +6,7 @@ import { speak, swahiliVoice } from '../audio/tts';
 import { GOALS } from '../game/xp';
 import { TARGETS, type HandoffTarget } from '../ai/handoff';
 import { TopBar } from '../components/ui';
+import { Icon, IconText } from '../components/Icon';
 
 const VOICES = ['Kore', 'Puck', 'Charon', 'Aoede', 'Fenrir', 'Leda', 'Orus', 'Zephyr'];
 
@@ -27,7 +28,7 @@ function icsFor(time: string): string {
     `DTSTART:${start}`,
     `DTEND:${end}`,
     'RRULE:FREQ=DAILY',
-    'SUMMARY:🦁 Kiswahili Safari — 30 min (Review · Lesson · Listen · Speak)',
+    'SUMMARY:Kiswahili Safari — 30 min (Review · Lesson · Listen · Speak)',
     'DESCRIPTION:Fungua app yako! Open Kiswahili Safari from your home screen.',
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
@@ -75,9 +76,9 @@ export default function SettingsPage() {
       setModels(m);
       const pick = pickModels(m);
       await updateProfile({ geminiModel: pick.text, geminiTtsModel: pick.tts, aiMode: 'gemini' });
-      setMsg(`✅ Connected. Chat model: ${pick.text}. Voice model: ${pick.tts || 'none found (device voice will be used if available)'}.`);
+      setMsg(`Connected. Chat model: ${pick.text}. Voice model: ${pick.tts || 'none found (device voice will be used if available)'}.`);
     } catch (e) {
-      setMsg(`❌ ${(e as Error).message}`);
+      setMsg(`Error: ${(e as Error).message}`);
     } finally {
       setBusy(false);
     }
@@ -88,14 +89,14 @@ export default function SettingsPage() {
       <TopBar title="Settings" />
       <div className="flex flex-col gap-4 px-4 pb-8">
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="font-black">🤖 AI (free)</h2>
+          <h2 className="font-black"><IconText name="bot">AI (free)</IconText></h2>
           <div className="grid grid-cols-2 gap-2">
             <button className={`option text-center ${p.aiMode === 'handoff' ? 'option-selected' : ''}`} onClick={() => updateProfile({ aiMode: 'handoff' })}>
-              ↗ Hand-off
+              <IconText name="send">Hand-off</IconText>
               <div className="text-[11px] font-normal text-slate-500">No key. Opens ChatGPT / Claude / Gemini</div>
             </button>
             <button className={`option text-center ${p.aiMode === 'gemini' ? 'option-selected' : ''}`} onClick={() => updateProfile({ aiMode: 'gemini' })}>
-              🎙️ Gemini in-app
+              <IconText name="mic">Gemini in-app</IconText>
               <div className="text-[11px] font-normal text-slate-500">Free API key · voice chat · audio</div>
             </button>
           </div>
@@ -130,7 +131,7 @@ export default function SettingsPage() {
             </button>
             {msg && <div className="text-xs font-semibold">{msg}</div>}
             <p className="text-[11px] text-slate-500">
-              🔒 The key is stored only on this iPhone and sent only to Google. ⚠️ On the free tier, Google may use what you send to improve its products — don’t share private information in chats.
+              <Icon name="lock" size={12} className="mr-1 align-[-2px]" />The key is stored only on this iPhone and sent only to Google. <Icon name="warn" size={12} className="mr-1 align-[-2px]" />On the free tier, Google may use what you send to improve its products — don’t share private information in chats.
             </p>
           </div>
 
@@ -155,8 +156,8 @@ export default function SettingsPage() {
                   <option key={v}>{v}</option>
                 ))}
               </select>
-              <button className="btn-ghost text-sm" onClick={async () => setMsg((await speak('Habari yako? Karibu Kenya!')) === 'none' ? '❌ No audio — check the TTS model (free-tier limits apply).' : '🔊 Audio works.')}>
-                🔊 Test voice
+              <button className="btn-ghost text-sm" onClick={async () => setMsg((await speak('Habari yako? Karibu Kenya!')) === 'none' ? 'No audio — check the TTS model (free-tier limits apply).' : 'Audio works.')}>
+                <IconText name="volume">Test voice</IconText>
               </button>
               <div className="text-[11px] text-slate-500">
                 {audioCount ?? 0} audio clips cached offline. Device Swahili voice: {deviceVoice ? 'available' : 'not found'}.
@@ -166,7 +167,7 @@ export default function SettingsPage() {
         </section>
 
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="font-black">🎯 Goals</h2>
+          <h2 className="font-black"><IconText name="target">Goals</IconText></h2>
           <div className="grid grid-cols-3 gap-2">
             {GOALS.map((g) => (
               <button key={g.xp} className={`option text-center text-sm ${p.dailyGoal === g.xp ? 'option-selected' : ''}`} onClick={() => updateProfile({ dailyGoal: g.xp })}>
@@ -181,24 +182,24 @@ export default function SettingsPage() {
         </section>
 
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="font-black">⏰ Daily reminder</h2>
+          <h2 className="font-black"><IconText name="clock">Daily reminder</IconText></h2>
           <p className="text-xs text-slate-500">Pick a fixed time (habit = same time, same place). This adds a repeating event with an alert to your iPhone Calendar.</p>
           <div className="flex gap-2">
             <input type="time" className="input" value={p.reminderTime} onChange={(e) => updateProfile({ reminderTime: e.target.value })} />
             <button className="btn-ghost whitespace-nowrap text-sm" onClick={() => download('kiswahili-safari.ics', icsFor(p.reminderTime), 'text/calendar')}>
-              📅 Add to Calendar
+              <IconText name="calendar">Add to Calendar</IconText>
             </button>
           </div>
         </section>
 
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="font-black">💾 Backup</h2>
+          <h2 className="font-black"><IconText name="download">Backup</IconText></h2>
           <p className="text-xs text-slate-500">Your progress lives on this device. Safari can clear website data, so export a backup now and then (the API key is never included).</p>
           <button className="btn-ghost text-sm" onClick={async () => download(`kiswahili-safari-${new Date().toISOString().slice(0, 10)}.json`, await exportBackup(), 'application/json')}>
-            ⬇️ Export backup
+            <IconText name="download">Export backup</IconText>
           </button>
           <label className="btn-ghost text-sm">
-            ⬆️ Restore backup
+            <IconText name="upload">Restore backup</IconText>
             <input
               type="file"
               accept="application/json,.json"
@@ -209,9 +210,9 @@ export default function SettingsPage() {
                 if (!confirm('Replace all progress on this device with the backup?')) return;
                 try {
                   await importBackup(await f.text());
-                  setMsg('✅ Backup restored.');
+                  setMsg('Backup restored.');
                 } catch (err) {
-                  setMsg(`❌ ${(err as Error).message}`);
+                  setMsg(`Error: ${(err as Error).message}`);
                 }
               }}
             />

@@ -9,6 +9,7 @@ import { grammarPrompt, lessonPrompt } from '../ai/prompts';
 import { buildLearnerContext } from '../ai/context';
 import { askText, geminiReady } from '../ai/service';
 import type { GrammarNote } from '../types';
+import { Icon, IconText } from '../components/Icon';
 
 function GrammarCard({ g, onAsk }: { g: GrammarNote; onAsk: (g: GrammarNote) => void }) {
   return (
@@ -41,9 +42,9 @@ function GrammarCard({ g, onAsk }: { g: GrammarNote; onAsk: (g: GrammarNote) => 
           </div>
         ))}
       </div>
-      {g.listenFor && <div className="rounded-xl bg-violet-50 p-3 text-sm text-violet-900 dark:bg-violet-950 dark:text-violet-100">👂 <b>Listen for:</b> {g.listenFor}</div>}
+      {g.listenFor && <div className="rounded-xl bg-violet-50 p-3 text-sm text-violet-900 dark:bg-violet-950 dark:text-violet-100"><Icon name="ear" size={16} className="mr-1 align-[-3px]" /><b>Listen for:</b> {g.listenFor}</div>}
       <button className="btn-ghost py-2 text-sm" onClick={() => onAsk(g)}>
-        🤖 Explain simpler / more examples
+        <IconText name="bot">Explain simpler / more examples</IconText>
       </button>
     </div>
   );
@@ -77,7 +78,7 @@ export default function UnitPage() {
 
   return (
     <div>
-      <TopBar title={`${unit.emoji} ${unit.num}. ${unit.title}`} />
+      <TopBar title={<IconText name={unit.icon}>{unit.num}. {unit.title}</IconText>} />
       <div className="flex flex-col gap-4 px-4">
         <div className="card flex flex-col gap-3 p-4">
           <div className="text-sm text-slate-500">
@@ -87,7 +88,7 @@ export default function UnitPage() {
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i} className={`h-2 flex-1 rounded-full ${i < level ? 'bg-amber-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
             ))}
-            <span className="text-sm font-bold">👑 {level}/5</span>
+            <span className="text-sm font-bold"><IconText name="crown" size={16}>{level}/5</IconText></span>
           </div>
           <button
             className="btn-primary"
@@ -100,13 +101,13 @@ export default function UnitPage() {
           </button>
           {level < 3 && (
             <button className="btn-ghost text-sm" onClick={() => nav(`/lesson/${unit.id}?testout=1`)}>
-              ⏩ Test out (skip if you know it — 80% to pass)
+              <IconText name="fast">Test out (skip if you know it — 80% to pass)</IconText>
             </button>
           )}
           <button className="btn-ghost text-sm" onClick={() => setLessonAI(true)}>
-            🤖 AI tutor lesson on this unit
+            <IconText name="bot">AI tutor lesson on this unit</IconText>
           </button>
-          <div className="text-xs text-slate-500">📖 {unit.jica}</div>
+          <div className="text-xs text-slate-500"><IconText name="book" size={14}>{unit.jica}</IconText></div>
         </div>
 
         <h2 className="text-lg font-black">Grammar, simply</h2>
@@ -128,7 +129,7 @@ export default function UnitPage() {
           ))}
         </div>
         <Link to="/path" className="btn-ghost mb-4 text-sm">
-          ← Back to the path
+          <IconText name="back">Back to the path</IconText>
         </Link>
       </div>
 

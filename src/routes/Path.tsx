@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { TRACKS, UNITS } from '../content';
 import { TopBar } from '../components/ui';
+import { Icon, IconText } from '../components/Icon';
 
 const CROWN_COLORS = ['bg-slate-200 text-slate-500', 'bg-teal-200', 'bg-teal-300', 'bg-amber-300', 'bg-amber-400', 'bg-orange-400'];
 
@@ -27,12 +28,12 @@ export default function PathPage() {
                 return (
                   <Link key={u.id} to={`/unit/${u.id}`} className="flex w-full flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
                     <div
-                      className={`relative grid h-20 w-20 place-items-center rounded-full text-4xl shadow-[0_6px_0_rgba(0,0,0,.15)] ring-4 ${
+                      className={`relative grid h-20 w-20 place-items-center rounded-full shadow-[0_6px_0_rgba(0,0,0,.15)] ring-4 ${
                         current ? 'bg-kanga-500 ring-sun-400 animate-pulse' : l >= 3 ? 'bg-amber-300 ring-amber-500' : l > 0 ? 'bg-teal-200 ring-teal-400' : 'bg-white ring-slate-200 dark:bg-slate-800 dark:ring-slate-700'
                       }`}
                     >
-                      {u.emoji}
-                      <span className={`chip absolute -bottom-2 ${CROWN_COLORS[l]} text-[10px] text-slate-900`}>👑 {l}</span>
+                      <Icon name={u.icon} size={34} className={current ? 'text-white' : 'text-slate-700 dark:text-slate-200'} />
+                      <span className={`chip absolute -bottom-2 ${CROWN_COLORS[l]} text-[10px] text-slate-900`}><IconText name="crown" size={11}>{l}</IconText></span>
                     </div>
                     <div className="mt-3 text-center text-sm font-bold">
                       {u.num}. {u.title}

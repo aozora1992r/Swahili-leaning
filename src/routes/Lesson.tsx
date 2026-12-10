@@ -13,6 +13,7 @@ import { buildLearnerContext } from '../ai/context';
 import { V } from '../content/helpers';
 import type { Exercise, Unit, VocabItem } from '../types';
 import { XP } from '../game/xp';
+import { Icon, IconText } from '../components/Icon';
 
 type Phase = 'loading' | 'run' | 'done' | 'error';
 
@@ -147,7 +148,7 @@ export default function LessonPage() {
     else setIdx(nextIdx);
   };
 
-  if (phase === 'loading') return <div className="grid h-[80vh] place-items-center text-slate-500">{useAI ? '🤖 Building your AI practice set…' : 'Preparing your lesson…'}</div>;
+  if (phase === 'loading') return <div className="grid h-[80vh] place-items-center text-slate-500">{useAI ? <IconText name="bot">Building your AI practice set…</IconText> : 'Preparing your lesson…'}</div>;
   if (phase === 'error')
     return (
       <div className="flex flex-col gap-3 p-6">
@@ -162,20 +163,20 @@ export default function LessonPage() {
     const acc = scored ? Math.round((correct / scored) * 100) : 100;
     const lines = testOut
       ? result.passed
-        ? [`Passed with ${acc}% 🎯`, `+${result.gain.xp} XP`, 'Unit unlocked to level 3']
+        ? [<IconText key="p" name="target">Passed with {acc}%</IconText>, `+${result.gain.xp} XP`, 'Unit unlocked to level 3']
         : [`${acc}% — you need 80% to test out.`, 'Do the lessons — they’re quick!']
       : [
           `+${result.gain.xp} XP`,
           `Accuracy ${acc}%`,
           ...(newVocab.length ? [`${newVocab.length} new phrases added to Review`] : []),
-          ...(result.gain.streakExtended ? ['🔥 Streak extended!'] : []),
-          ...(result.gain.perfectDay ? ['⭐ Perfect day bonus!'] : []),
-          ...result.gain.questsDone.map((q) => `✅ Quest: ${q}`),
-          ...result.gain.badges.map((b) => `${b.emoji} New badge: ${b.name}`),
+          ...(result.gain.streakExtended ? [<IconText key="s" name="flame">Streak extended!</IconText>] : []),
+          ...(result.gain.perfectDay ? [<IconText key="pd" name="star">Perfect day bonus!</IconText>] : []),
+          ...result.gain.questsDone.map((q) => <IconText key={q} name="checkCircle">Quest: {q}</IconText>),
+          ...result.gain.badges.map((b) => <IconText key={b.id} name={b.icon}>New badge: {b.name}</IconText>),
         ];
     return (
       <Celebration
-        emoji={testOut && !result.passed ? '💪' : acc >= 90 ? '🏆' : '🎉'}
+        icon={testOut && !result.passed ? 'dumbbell' : acc >= 90 ? 'trophy' : 'party'}
         title={testOut ? (result.passed ? 'Umefaulu!' : 'Karibu tena!') : 'Hongera!'}
         lines={lines}
         onClose={() => nav('/', { replace: true })}
@@ -187,18 +188,18 @@ export default function LessonPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col px-4 pb-40">
       <div className="safe-top sticky top-0 z-10 flex items-center gap-3 bg-sand-50/95 pb-3 dark:bg-[#0b1215]/95">
-        <button aria-label="Quit" className="text-2xl text-slate-400" onClick={() => nav(-1)}>
-          ✕
+        <button aria-label="Quit" className="text-slate-400" onClick={() => nav(-1)}>
+          <Icon name="cross" size={26} />
         </button>
         <ProgressBar value={idx / Math.max(1, total)} />
-        {combo >= 3 && <span className="chip animate-pop bg-orange-100 text-orange-600">🔥 {combo}</span>}
+        {combo >= 3 && <span className="chip animate-pop bg-orange-100 text-orange-600"><IconText name="flame" size={14}>{combo}</IconText></span>}
       </div>
       {!audio.any && idx === 0 && (
         <div className="mb-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
           No Swahili voice on this device yet, so listening items show the text. Add a free Gemini key in Settings to hear every phrase.
         </div>
       )}
-      {retried.has(idx) && <div className="mb-2 text-xs font-bold text-orange-600">↻ Second chance</div>}
+      {retried.has(idx) && <div className="mb-2 text-xs font-bold text-orange-600"><IconText name="review" size={12}>Second chance</IconText></div>}
       {ex && <ExerciseView ex={ex} audioOk={audio.any} onResult={onResult} />}
     </div>
   );

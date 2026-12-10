@@ -7,7 +7,7 @@ export const A12 = unit({
   title: 'Emergencies',
   titleSw: 'Dharura',
   scene: 'accidents, theft, getting help fast',
-  emoji: '🚨',
+  icon: 'siren',
   jica: 'JICA Ⅱ, Lesson 12 (12.0 emergency p.165; 12.1 M-MI p.172; 12.2 causative p.192)',
   grammar: [
     {
@@ -104,7 +104,7 @@ export const A13 = unit({
   title: 'M-Pesa, post & "-able"',
   titleSw: 'M-Pesa na Posta',
   scene: 'sending money, parcels, dealing with phones and agents',
-  emoji: '📱',
+  icon: 'smartphone',
   jica: 'JICA Ⅱ, Lesson 13 (13.0 post office p.207; 13.1 JI-MA p.210; 13.2 stative p.231)',
   grammar: [
     {
@@ -203,7 +203,7 @@ export const A14 = unit({
   title: 'On the phone',
   titleSw: 'Kwenye Simu',
   scene: 'phone calls, messages, keeping in touch',
-  emoji: '☎️',
+  icon: 'phone',
   jica: 'JICA Ⅱ, Lesson 14 (14.0 phone p.243; 14.1 reciprocal p.245; 14.2 U-N p.251)',
   grammar: [
     {

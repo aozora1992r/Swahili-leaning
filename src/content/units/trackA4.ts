@@ -7,7 +7,7 @@ export const A9 = unit({
   title: 'Matatu, bus & travel',
   titleSw: 'Stejini',
   scene: 'taking matatus and buses, travelling upcountry',
-  emoji: '🚐',
+  icon: 'bus',
   jica: 'JICA Ⅱ, Lesson 9 (9.0 bus station p.67; 9.1 N-N p.71; 9.2 future p.89; 9.3 passive p.93)',
   grammar: [
     {
@@ -124,7 +124,7 @@ export const A10 = unit({
   title: 'Housing & "if"',
   titleSw: 'Nyumba',
   scene: 'renting a house or room, talking to the landlord, "if" sentences',
-  emoji: '🏠',
+  icon: 'home',
   jica: 'JICA Ⅱ, Lesson 10 (10.1 verb forms p.116; 10.2 -ki- p.124; 10.3 -nge- p.136)',
   grammar: [
     {
@@ -226,7 +226,7 @@ export const A11 = unit({
   title: 'Health & routines',
   titleSw: 'Hospitali',
   scene: 'at the clinic and pharmacy; talking about habits',
-  emoji: '🏥',
+  icon: 'hospital',
   jica: 'JICA Ⅱ, Lesson 11 (11.0 hospital p.147; 11.1 hu- p.152; 11.2 -vyo- p.160)',
   grammar: [
     {

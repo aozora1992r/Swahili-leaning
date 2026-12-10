@@ -11,6 +11,7 @@ import { buildLearnerContext } from '../ai/context';
 import { evaluateSummary, geminiReady, type SummaryEval } from '../ai/service';
 import { XP } from '../game/xp';
 import type { Recording } from '../audio/recorder';
+import { Icon, IconText } from '../components/Icon';
 
 export default function ListenDetailPage() {
   const { id = '' } = useParams();
@@ -49,7 +50,7 @@ export default function ListenDetailPage() {
     setSaved(g.xp);
   };
 
-  if (saved !== null) return <Celebration emoji="🎧" title="Umesikiliza!" lines={[`+${saved} XP`, 'Listening time saved']} onClose={() => nav('/', { replace: true })} />;
+  if (saved !== null) return <Celebration icon="listen" title="Umesikiliza!" lines={[`+${saved} XP`, 'Listening time saved']} onClose={() => nav('/', { replace: true })} />;
 
   return (
     <div>
@@ -66,7 +67,7 @@ export default function ListenDetailPage() {
               if (!started) setStarted(Date.now());
             }}
           >
-            ▶︎ Open & start listening ↗
+            <IconText name="play">Open & start listening</IconText>
           </a>
           <div className="text-xs text-slate-500">
             {r.mode === 'intensive'
@@ -76,7 +77,7 @@ export default function ListenDetailPage() {
         </div>
 
         <div className="card flex flex-col gap-3 p-4">
-          <div className="font-bold">⏱ Listening time</div>
+          <div className="font-bold"><IconText name="timer">Listening time</IconText></div>
           {started ? (
             <div className="text-3xl font-black tabular-nums">
               {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
@@ -90,7 +91,7 @@ export default function ListenDetailPage() {
         </div>
 
         <div className="card flex flex-col gap-3 p-4">
-          <div className="font-bold">🗣️ Summarise what you understood — in Swahili</div>
+          <div className="font-bold"><IconText name="speak">Summarise what you understood — in Swahili</IconText></div>
           <p className="text-xs text-slate-500">3 sentences is enough. Mixing in English is OK. Saying it out loud = speaking practice too.</p>
           <RecordButton onDone={setRec} />
           <textarea className="input h-24" placeholder="…or type: Video ilihusu… Nilielewa kwamba…" value={summary} onChange={(e) => setSummary(e.target.value)} />
@@ -110,7 +111,7 @@ export default function ListenDetailPage() {
                 }
               }}
             >
-              {busy ? 'Checking…' : '🤖 Check my summary & quiz me'}
+              {busy ? 'Checking…' : <IconText name="bot">Check my summary & quiz me</IconText>}
             </button>
           ) : (
             <>
@@ -128,7 +129,7 @@ export default function ListenDetailPage() {
               </div>
               {res.fixes.map((f, k) => (
                 <div key={k}>
-                  ✏️ {f.said} → <b>{f.correct}</b> {f.note && <span className="text-slate-500">({f.note})</span>}
+                  <Icon name="pencil" size={14} className="mr-1 align-[-2px]" />{f.said} → <b>{f.correct}</b> {f.note && <span className="text-slate-500">({f.note})</span>}
                 </div>
               ))}
               {!!res.questions.length && (
@@ -141,7 +142,7 @@ export default function ListenDetailPage() {
                   </ol>
                 </div>
               )}
-              {!!res.new_words.length && <div>📚 New: {res.new_words.map((w) => `${w.sw} (${w.en})`).join(', ')}</div>}
+              {!!res.new_words.length && <div><IconText name="library" size={16}>New: {res.new_words.map((w) => `${w.sw} (${w.en})`).join(', ')}</IconText></div>}
             </div>
           )}
         </div>

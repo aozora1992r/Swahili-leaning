@@ -7,7 +7,7 @@ export const A1 = unit({
   title: 'Greetings & introductions',
   titleSw: 'Salamu',
   scene: 'meeting neighbours, colleagues and new friends',
-  emoji: '👋',
+  icon: 'hand',
   jica: 'JICA Ⅰ, Lesson 1 (1.0–1.4, p.2–10); ni/si: Ⅰ 3.1.1',
   grammar: [
     {
@@ -122,7 +122,7 @@ export const A2 = unit({
   title: 'Requests & instructions',
   titleSw: 'Maombi na Maagizo',
   scene: 'asking for help, giving simple instructions at home and work',
-  emoji: '🙏',
+  icon: 'thanks',
   jica: 'JICA Ⅰ, Lesson 2 (2.1–2.7, p.11–27)',
   grammar: [
     {

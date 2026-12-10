@@ -71,7 +71,7 @@ export function unit(u: {
   title: string;
   titleSw: string;
   scene: string;
-  emoji: string;
+  icon: string;
   jica: string;
   grammar: GrammarNote[];
   vocab: VocabItem[];

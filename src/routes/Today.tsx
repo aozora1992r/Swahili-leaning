@@ -9,19 +9,20 @@ import { GOALS, levelFromXp } from '../game/xp';
 import { cefrProgress } from '../game/cefr';
 import { statsFrom } from '../ai/context';
 import { ProgressBar, Ring, Sheet, Celebration } from '../components/ui';
+import { Icon, IconText } from '../components/Icon';
 
 const RINGS = [
-  { key: 'review', label: 'Review', icon: '🔁', color: '#0ea5e9', to: '/review/session', mins: '~7 min' },
-  { key: 'lesson', label: 'Lesson', icon: '📘', color: '#0f766e', to: '', mins: '~8 min' },
-  { key: 'listen', label: 'Listen', icon: '🎧', color: '#8b5cf6', to: '/listen', mins: '~8 min' },
-  { key: 'speak', label: 'Speak', icon: '🗣️', color: '#f97316', to: '/speak', mins: '~7 min' },
+  { key: 'review', label: 'Review', icon: 'review', color: '#0ea5e9', to: '/review/session', mins: '~7 min' },
+  { key: 'lesson', label: 'Lesson', icon: 'lesson', color: '#0f766e', to: '', mins: '~8 min' },
+  { key: 'listen', label: 'Listen', icon: 'listen', color: '#8b5cf6', to: '/listen', mins: '~8 min' },
+  { key: 'speak', label: 'Speak', icon: 'speak', color: '#f97316', to: '/speak', mins: '~7 min' },
 ] as const;
 
 function Onboarding({ onDone }: { onDone: () => void }) {
   const [goal, setGoal] = useState(50);
   const [start, setStart] = useState('A1');
   return (
-    <Sheet open onClose={() => {}} title="Karibu! Let’s set up 🇰🇪">
+    <Sheet open onClose={() => {}} title="Karibu! Let’s set up">
       <div className="flex flex-col gap-5">
         <p className="text-sm text-slate-600 dark:text-slate-300">
           This app trains <b>listening and speaking</b> for life in Kenya — from A2 to B2. Every day: Review → Lesson → Listen → Speak.
@@ -95,18 +96,18 @@ export default function TodayPage() {
   return (
     <div className="flex flex-col gap-4 px-4">
       {!profile.onboarded && <Onboarding onDone={() => {}} />}
-      {chest > 0 && <Celebration emoji="🎁" title={`+${chest} XP`} lines={['All daily quests complete!', 'Tutaonana kesho 👋']} onClose={() => setChest(0)} />}
+      {chest > 0 && <Celebration icon="gift" title={`+${chest} XP`} lines={['All daily quests complete!', 'Tutaonana kesho']} onClose={() => setChest(0)} />}
 
       <header className="safe-top flex items-center gap-3 pt-2">
         <div className="flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1.5 font-black text-orange-600 dark:bg-orange-950">
-          <span className={profile.streak > 0 && day.rings.review !== undefined ? 'animate-flame' : ''}>🔥</span> {profile.streak}
+          <span className={profile.streak > 0 && day.rings.review !== undefined ? 'animate-flame' : ''}><Icon name="flame" size={20} /></span> {profile.streak}
         </div>
         <div className="flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1.5 font-bold text-sky-700 dark:bg-sky-950 dark:text-sky-300" title="Streak Freezes">
-          🧊 {profile.freezes}
+          <Icon name="freeze" size={18} /> {profile.freezes}
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1.5 font-bold text-amber-700 dark:bg-amber-950 dark:text-amber-300">⭐ Lv {lvl.level}</div>
-        <Link to="/settings" className="ml-auto text-2xl" aria-label="Settings">
-          ⚙️
+        <div className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1.5 font-bold text-amber-700 dark:bg-amber-950 dark:text-amber-300"><Icon name="star" size={18} /> Lv {lvl.level}</div>
+        <Link to="/settings" className="ml-auto text-slate-500" aria-label="Settings">
+          <Icon name="settings" size={26} />
         </Link>
       </header>
 
@@ -119,17 +120,17 @@ export default function TodayPage() {
             </div>
           </div>
           <div className="text-right text-xs text-slate-500">
-            🎧 {Math.round(day.listenMin)} min · 🗣️ {Math.round(day.speakMin)} min
+            <IconText name="listen" size={14}>{Math.round(day.listenMin)} min</IconText> · <IconText name="speak" size={14}>{Math.round(day.speakMin)} min</IconText>
           </div>
         </div>
         <ProgressBar value={day.xp / profile.dailyGoal} color={day.xp >= profile.dailyGoal ? 'bg-sun-400' : 'bg-kanga-500'} className="mt-2" />
-        {day.xp >= profile.dailyGoal && <div className="mt-2 text-sm font-bold text-amber-600">Goal reached — vizuri sana! 🎉</div>}
+        {day.xp >= profile.dailyGoal && <div className="mt-2 text-sm font-bold text-amber-600"><IconText name="party" size={16}>Goal reached — vizuri sana!</IconText></div>}
       </section>
 
       <section>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-lg font-black">Today’s plan</h2>
-          <span className="text-sm font-bold text-slate-500">{ringDone}/4 {ringDone === 4 ? '⭐ Perfect day!' : ''}</span>
+          <span className="text-sm font-bold text-slate-500">{ringDone}/4 {ringDone === 4 ? <IconText name="star" size={14}>Perfect day!</IconText> : ''}</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {RINGS.map((r) => {
@@ -138,7 +139,7 @@ export default function TodayPage() {
               r.key === 'review'
                 ? `${c?.due ?? 0} due · ${Math.min(c?.queued ?? 0, profile.newPerDay)} new`
                 : r.key === 'lesson'
-                  ? `${unit?.emoji ?? ''} ${unit?.title ?? ''}`
+                  ? unit?.title ?? ''
                   : r.key === 'listen'
                     ? 'Video · podcast · news'
                     : 'Chat · role-play · shadowing';
@@ -147,7 +148,7 @@ export default function TodayPage() {
               <button key={r.key} onClick={() => nav(to)} className={`card flex flex-col items-start gap-2 p-3 text-left active:scale-[.98] ${done ? 'ring-2 ring-emerald-400' : ''}`}>
                 <div className="flex w-full items-center justify-between">
                   <Ring value={done ? 1 : 0} color={r.color} size={48} stroke={6}>
-                    <span className="text-xl">{done ? '✅' : r.icon}</span>
+                    <Icon name={done ? 'check' : r.icon} size={22} className={done ? 'text-emerald-500' : ''} />
                   </Ring>
                   <span className="text-xs text-slate-400">{r.mins}</span>
                 </div>
@@ -168,12 +169,12 @@ export default function TodayPage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-black">Daily quests</h2>
           <button
-            className={`text-3xl ${allQuests && !day.chestOpened ? 'animate-bounce' : 'opacity-40'}`}
+            className={`${allQuests && !day.chestOpened ? 'animate-bounce' : 'opacity-40'}`}
             disabled={!allQuests || day.chestOpened}
             onClick={async () => setChest(await openChest())}
             aria-label="Open chest"
           >
-            {day.chestOpened ? '📭' : '🎁'}
+            <Icon name={day.chestOpened ? 'inbox' : 'gift'} size={30} />
           </button>
         </div>
         <div className="flex flex-col gap-3">
@@ -181,7 +182,7 @@ export default function TodayPage() {
             <div key={q.id}>
               <div className="flex justify-between text-sm font-semibold">
                 <span>
-                  {q.progress >= q.target ? '✅ ' : ''}
+                  {q.progress >= q.target && <Icon name="checkCircle" size={14} className="mr-1 align-[-2px] text-emerald-500" />}
                   {q.label}
                 </span>
                 <span className="text-slate-400">
@@ -196,12 +197,12 @@ export default function TodayPage() {
 
       {!!errorsOpen && (
         <Link to="/me#errors" className="card flex items-center gap-3 p-4">
-          <span className="text-3xl">✏️</span>
+          <Icon name="pencil" size={28} className="text-rose-500" />
           <div className="flex-1">
             <div className="font-bold">{errorsOpen} mistake{errorsOpen > 1 ? 's' : ''} to fix</div>
             <div className="text-xs text-slate-500">They come back in your lessons until you get them right.</div>
           </div>
-          <span className="text-slate-400">›</span>
+          <Icon name="next" size={20} className="text-slate-400" />
         </Link>
       )}
 
@@ -221,10 +222,10 @@ export default function TodayPage() {
 
       <div className="grid grid-cols-2 gap-3">
         <Link to="/cards" className="btn-ghost text-sm">
-          🃏 Flashcards
+          <IconText name="cards">Flashcards</IconText>
         </Link>
         <Link to="/import" className="btn-ghost text-sm">
-          📥 Import AI results
+          <IconText name="download">Import AI results</IconText>
         </Link>
       </div>
     </div>

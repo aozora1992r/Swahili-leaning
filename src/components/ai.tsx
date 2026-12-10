@@ -4,6 +4,7 @@ import { db, updateProfile } from '../db/db';
 import { handOff, readClipboard, TARGETS, copyText, type HandoffTarget } from '../ai/handoff';
 import { parseSwaLog } from '../ai/swaLog';
 import { applySwaLog, type ApplyResult } from '../db/actions';
+import { Icon, IconText } from './Icon';
 
 export function HandoffLauncher({ buildPrompt, voice = false, label = 'Copy prompt & open' }: { buildPrompt: () => Promise<string>; voice?: boolean; label?: string }) {
   const profile = useLiveQuery(() => db.profile.get('me'), []);
@@ -37,9 +38,9 @@ export function HandoffLauncher({ buildPrompt, voice = false, label = 'Copy prom
         ))}
       </div>
       <button className="btn-primary w-full" onClick={go}>
-        {label} {TARGETS[target].name} ↗
+        {label} {TARGETS[target].name} <Icon name="send" size={16} className="ml-1 align-[-2px]" />
       </button>
-      {voice && <p className="text-xs text-slate-500">🎙️ {TARGETS[target].voiceHint}</p>}
+      {voice && <p className="text-xs text-slate-500"><IconText name="mic" size={14}>{TARGETS[target].voiceHint}</IconText></p>}
       {status && <p className="text-sm font-semibold text-kanga-600">{status}</p>}
       <p className="text-xs text-slate-500">
         When you finish, ask the AI for the <b>swa-log</b> (type “END”), copy the whole block and come back to import it below.
@@ -98,7 +99,7 @@ export function ImportPanel({ onApplied, hint }: { onApplied?: (r: ApplyResult) 
       <textarea className="input h-32 font-mono text-xs" placeholder={hint ?? 'Paste the ```swa-log block from the AI here…'} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="flex gap-2">
         <button className="btn-ghost flex-1 text-sm" onClick={paste}>
-          📋 Paste
+          <IconText name="paste">Paste</IconText>
         </button>
         <button className="btn-primary flex-1 text-sm" disabled={!text.trim() || busy} onClick={run}>
           Import results

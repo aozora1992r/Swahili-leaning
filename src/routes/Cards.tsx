@@ -11,6 +11,7 @@ import { parseSwaLog } from '../ai/swaLog';
 import { applySwaLog } from '../db/actions';
 import { isKnown } from '../srs/fsrs';
 import { dayKey } from '../lib/date';
+import { IconText } from '../components/Icon';
 
 export default function CardsPage() {
   const [words, setWords] = useState('');
@@ -53,7 +54,7 @@ export default function CardsPage() {
       <TopBar title="Flashcard Creator" />
       <div className="flex flex-col gap-4 px-4">
         <section className="card flex flex-col gap-3 p-4">
-          <h2 className="font-black">🤖 Make cards with AI</h2>
+          <h2 className="font-black"><IconText name="bot">Make cards with AI</IconText></h2>
           <p className="text-sm text-slate-500">
             Type words you heard today (Swahili or English, comma-separated). Leave empty to use today’s words. Each card gets a meaning, a Kenyan example sentence and the noun class.
           </p>
@@ -72,7 +73,7 @@ export default function CardsPage() {
         </section>
 
         <section className="card flex flex-col gap-2 p-4">
-          <h2 className="font-black">✍️ Add a card yourself</h2>
+          <h2 className="font-black"><IconText name="pencil">Add a card yourself</IconText></h2>
           <input className="input" placeholder="Swahili (e.g. Nishukishe hapa)" value={sw} onChange={(e) => setSw(e.target.value)} />
           <input className="input" placeholder="English meaning" value={en} onChange={(e) => setEn(e.target.value)} />
           <button
@@ -104,7 +105,7 @@ export default function CardsPage() {
                   <div className="text-xs text-slate-500">{c.en}</div>
                 </div>
                 <div className="text-right text-[10px] text-slate-400">
-                  {c.introduced ? (isKnown(c) ? '✅ known' : `due ${new Date(c.due).toLocaleDateString()}`) : '⏳ queued'}
+                  {c.introduced ? (isKnown(c) ? <IconText name="checkCircle" size={12}>known</IconText> : `due ${new Date(c.due).toLocaleDateString()}`) : <IconText name="hourglass" size={12}>queued</IconText>}
                   <div>{c.source}</div>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { matchAnswer, normalize, wordDiff } from '../lib/match';
 import { evaluateSpeech, geminiReady, type SpeechEval } from '../ai/service';
 import type { Recording } from '../audio/recorder';
 import type { Exercise } from '../types';
+import { IconText } from './Icon';
 
 export type Result = 'correct' | 'close' | 'wrong' | 'skip';
 
@@ -84,7 +85,7 @@ function SpeechChecker({ target, meaning, rec }: { target: string; meaning: stri
             }
           }}
         >
-          {busy ? 'Listening…' : '🤖 Check my pronunciation'}
+          {busy ? 'Listening…' : <IconText name="bot">Check my pronunciation</IconText>}
         </button>
       )}
       {res && (
@@ -124,7 +125,7 @@ function Intro({ ex, onResult }: Props & { ex: Extract<Exercise, { kind: 'intro'
             <div className="text-sm text-slate-500">{v.exEn}</div>
           </div>
         )}
-        {v.note && <div className="text-sm text-amber-700 dark:text-amber-300">🇰🇪 {v.note}</div>}
+        {v.note && <div className="text-sm text-amber-700 dark:text-amber-300"><IconText name="compass" size={14}>{v.note}</IconText></div>}
       </div>
       <div className="flex flex-col items-center gap-2">
         <RecordButton onDone={() => setDone(true)} />
@@ -301,7 +302,7 @@ function SelfRate({ onRate }: { onRate: (r: Result) => void }) {
         Almost
       </button>
       <button className="btn bg-emerald-500 py-2 text-sm text-white" onClick={() => onRate('correct')}>
-        Said it ✓
+        <IconText name="check">Said it</IconText>
       </button>
     </div>
   );

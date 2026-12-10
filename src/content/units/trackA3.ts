@@ -7,7 +7,7 @@ export const A5 = unit({
   title: 'Family, things & yesterday',
   titleSw: 'Familia na Vitu',
   scene: 'talking about family, household things and what happened yesterday',
-  emoji: '👨‍👩‍👧',
+  icon: 'family',
   jica: 'JICA Ⅰ, Lesson 5 (5.1 family p.78; 5.3 KI-VI p.81; 5.7 -ote/-enye p.89; 5.13 past p.95)',
   grammar: [
     {
@@ -127,7 +127,7 @@ export const A6 = unit({
   title: 'Eating out & ordering',
   titleSw: 'Hotelini',
   scene: 'ordering food and drinks at a local "hoteli" (eatery)',
-  emoji: '🍛',
+  icon: 'food',
   jica: 'JICA Ⅰ, Lesson 6 (6.0 kutaka p.101; 6.1 object prefixes p.104; 6.4 reflexive p.115)',
   grammar: [
     {
@@ -234,7 +234,7 @@ export const A7 = unit({
   title: 'Directions & "already / not yet"',
   titleSw: 'Njia',
   scene: 'asking and giving directions around town',
-  emoji: '🧭',
+  icon: 'compass',
   jica: 'JICA Ⅱ, Lesson 7 (7.1 perfect p.5; 7.1.8 -ka- p.11; 7.1.9 location words p.12; 7.2 mahali p.14)',
   grammar: [
     {
@@ -347,7 +347,7 @@ export const A8 = unit({
   title: 'At the market',
   titleSw: 'Sokoni',
   scene: 'buying and bargaining at the market and kiosk',
-  emoji: '🥭',
+  icon: 'market',
   jica: 'JICA Ⅱ, Lesson 8 (8.0 market p.37; 8.1–8.2 applicative p.40–55; 8.3 -ka- p.56)',
   grammar: [
     {

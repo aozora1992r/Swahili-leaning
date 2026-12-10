@@ -60,7 +60,7 @@ export interface Unit {
   title: string;
   titleSw: string;
   scene: string;
-  emoji: string;
+  icon: string;
   /** JICA textbook reference (location only, no copied text). */
   jica: string;
   grammar: GrammarNote[];

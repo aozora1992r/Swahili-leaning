@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { speak, stopAudio, swahiliVoice, playBlob } from '../audio/tts';
 import { Recorder, type Recording } from '../audio/recorder';
+import { Icon, IconText } from './Icon';
 
 /* ───────────── Audio availability ───────────── */
 
@@ -41,7 +42,8 @@ export function AudioButton({ text, autoPlay = false, size = 'md', label }: { te
     return () => stopAudio();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
-  const dims = size === 'lg' ? 'h-20 w-20 text-4xl' : size === 'sm' ? 'h-9 w-9 text-base' : 'h-14 w-14 text-2xl';
+  const dims = size === 'lg' ? 'h-20 w-20' : size === 'sm' ? 'h-9 w-9' : 'h-14 w-14';
+  const iconSize = size === 'lg' ? 38 : size === 'sm' ? 18 : 26;
   return (
     <span className={`inline-flex items-center gap-2 ${state === 'none' && size !== 'sm' ? 'flex-wrap justify-center' : ''}`}>
       <button
@@ -50,11 +52,11 @@ export function AudioButton({ text, autoPlay = false, size = 'md', label }: { te
         onClick={() => play()}
         className={`${dims} grid place-items-center rounded-2xl bg-sky-500 text-white shadow-[0_4px_0_#0369a1] active:translate-y-[2px] active:shadow-none`}
       >
-        {state === 'loading' ? <span className="animate-pulse">…</span> : '🔊'}
+        {state === 'loading' ? <span className="animate-pulse">…</span> : <Icon name="volume" size={iconSize} />}
       </button>
       {size !== 'sm' && (
         <button type="button" aria-label="Play slowly" onClick={() => play(0.7)} className="grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-lg dark:bg-sky-900">
-          🐢
+          <Icon name="slow" size={20} />
         </button>
       )}
       {state === 'none' && size !== 'sm' && <span className="basis-full text-center text-xs text-slate-500">No Swahili voice yet — add Gemini audio in Settings.</span>}
@@ -104,11 +106,11 @@ export function RecordButton({ onDone, compact = false }: { onDone?: (r: Recordi
         onClick={toggle}
         className={`btn ${state === 'rec' ? 'bg-rose-500 text-white shadow-[0_4px_0_#9f1239]' : 'bg-white text-rose-600 ring-2 ring-rose-200 shadow-[0_3px_0_#fecdd3] dark:bg-slate-800'} ${compact ? 'px-3 py-2 text-sm' : ''}`}
       >
-        {state === 'rec' ? `⏹ Stop (${secs}s)` : '🎙️ Record'}
+        {state === 'rec' ? <IconText name="stop">Stop ({secs}s)</IconText> : <IconText name="mic">Record</IconText>}
       </button>
       {last && state !== 'rec' && (
         <button type="button" className="btn-ghost px-3 py-2 text-sm" onClick={() => playBlob(last.blob)}>
-          ▶︎ My voice
+          <IconText name="play" size={16}>My voice</IconText>
         </button>
       )}
       {state === 'error' && <span className="text-xs text-rose-600">{err}. Allow the microphone in iOS Settings → Safari.</span>}
@@ -123,8 +125,8 @@ export function TopBar({ title, back = true, right }: { title: ReactNode; back?:
   return (
     <header className="safe-top sticky top-0 z-20 flex items-center gap-2 bg-sand-50/90 px-4 pb-2 backdrop-blur dark:bg-[#0b1215]/90">
       {back && (
-        <button aria-label="Back" onClick={() => nav(-1)} className="grid h-10 w-10 place-items-center rounded-xl text-2xl text-slate-500">
-          ‹
+        <button aria-label="Back" onClick={() => nav(-1)} className="grid h-10 w-10 place-items-center rounded-xl text-slate-500">
+          <Icon name="back" size={26} />
         </button>
       )}
       <h1 className="flex-1 truncate text-lg font-extrabold">{title}</h1>
@@ -191,11 +193,11 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
   );
 }
 
-export function Celebration({ emoji = '🎉', title, lines, onClose, cta = 'Continue' }: { emoji?: string; title: string; lines: ReactNode[]; onClose: () => void; cta?: string }) {
+export function Celebration({ icon = 'party', title, lines, onClose, cta = 'Continue' }: { icon?: string; title: string; lines: ReactNode[]; onClose: () => void; cta?: string }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-gradient-to-b from-kanga-500 to-kanga-700 p-6 text-white">
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <div className="animate-pop text-8xl">{emoji}</div>
+        <div className="animate-pop"><Icon name={icon} size={88} strokeWidth={1.6} /></div>
         <h2 className="animate-rise text-3xl font-black">{title}</h2>
         <div className="flex flex-col gap-2">
           {lines.map((l, i) => (
@@ -212,10 +214,10 @@ export function Celebration({ emoji = '🎉', title, lines, onClose, cta = 'Cont
   );
 }
 
-export function Empty({ emoji, title, children }: { emoji: string; title: string; children?: ReactNode }) {
+export function Empty({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center gap-2 p-6 text-center">
-      <div className="text-5xl">{emoji}</div>
+      <Icon name={icon} size={48} strokeWidth={1.6} className="text-slate-400" />
       <div className="font-extrabold">{title}</div>
       <div className="text-sm text-slate-500">{children}</div>
     </div>
