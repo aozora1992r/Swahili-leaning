@@ -8,7 +8,7 @@ export const A3 = unit({
   titleSw: 'Watu',
   scene: 'talking about people, what they are doing now and where they are',
   icon: 'people',
-  jica: 'JICA Ⅰ, Lesson 3 (3.0 present p.28; 3.2 M-WA p.34; 3.2.9 -po/-ko/-mo p.50; 3.2.11 kuwa na p.56)',
+  ref: 'Textbook Ⅰ, Lesson 3 (3.0 present p.28; 3.2 M-WA p.34; 3.2.9 -po/-ko/-mo p.50; 3.2.11 kuwa na p.56)',
   grammar: [
     {
       tag: 'present-na',
@@ -152,7 +152,7 @@ export const A4 = unit({
   titleSw: 'Saa, Siku na Namba',
   scene: 'making appointments, prices, telling Swahili time',
   icon: 'clock',
-  jica: 'JICA Ⅰ, Lesson 4 (4.0 numbers p.63; 4.2 time p.65; 4.5 dates p.73–77)',
+  ref: 'Textbook Ⅰ, Lesson 4 (4.0 numbers p.63; 4.2 time p.65; 4.5 dates p.73–77)',
   grammar: [
     {
       tag: 'time-saa',

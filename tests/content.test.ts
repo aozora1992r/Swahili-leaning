@@ -3,10 +3,10 @@ import { UNITS, allVocab } from '../src/content';
 import { buildLesson, buildTestOut } from '../src/lesson/builder';
 
 describe('content', () => {
-  it('has 14 Track A units mapped to JICA lessons', () => {
+  it('has 14 Track A units mapped to textbook lessons', () => {
     const a = UNITS.filter((u) => u.track === 'A');
     expect(a).toHaveLength(14);
-    for (const u of a) expect(u.jica).toMatch(/JICA/);
+    for (const u of a) expect(u.ref).toMatch(/Textbook/);
   });
 
   it('every unit has grammar, vocab, sentences, choices and quick items', () => {

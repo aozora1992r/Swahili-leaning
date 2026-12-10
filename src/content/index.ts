@@ -9,7 +9,7 @@ import type { Unit, VocabItem } from '../types';
 export const UNITS: Unit[] = [A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, B1, B2, B3, C1, C2, C3];
 
 export const TRACKS = [
-  { id: 'A', title: 'Track A · Refresh (A2)', desc: 'Re-activate the JICA grammar by ear and mouth, in Kenyan situations.' },
+  { id: 'A', title: 'Track A · Refresh (A2)', desc: 'Re-activate the grammar you’ve already studied by ear and mouth, in Kenyan situations.' },
   { id: 'B', title: 'Track B · Natural Kenya (B1)', desc: 'Longer sentences, storytelling, street Swahili.' },
   { id: 'C', title: 'Track C · News & formal (B2)', desc: 'Understand radio/TV news and formal speech.' },
 ] as const;

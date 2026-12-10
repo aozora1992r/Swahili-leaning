@@ -61,8 +61,8 @@ export interface Unit {
   titleSw: string;
   scene: string;
   icon: string;
-  /** JICA textbook reference (location only, no copied text). */
-  jica: string;
+  /** Textbook reference (location only, no copied text). */
+  ref: string;
   grammar: GrammarNote[];
   vocab: VocabItem[];
   sentences: Sentence[];

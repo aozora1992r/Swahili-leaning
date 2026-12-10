@@ -35,3 +35,15 @@ describe('icons', () => {
     for (const f of files) expect(emoji.test(readFileSync(f, 'utf8')), f).toBe(false);
   });
 });
+
+describe('branding', () => {
+  it('source contains no textbook publisher name', () => {
+    const files = (function w(d: string): string[] {
+      return readdirSync(d).flatMap((f) => {
+        const p = join(d, f);
+        return statSync(p).isDirectory() ? w(p) : /\.(ts|tsx)$/.test(p) ? [p] : [];
+      });
+    })('src');
+    for (const f of files) expect(/jica/i.test(readFileSync(f, 'utf8')), f).toBe(false);
+  });
+});

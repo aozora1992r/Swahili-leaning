@@ -8,7 +8,7 @@ export const A1 = unit({
   titleSw: 'Salamu',
   scene: 'meeting neighbours, colleagues and new friends',
   icon: 'hand',
-  jica: 'JICA Ⅰ, Lesson 1 (1.0–1.4, p.2–10); ni/si: Ⅰ 3.1.1',
+  ref: 'Textbook Ⅰ, Lesson 1 (1.0–1.4, p.2–10); ni/si: Ⅰ 3.1.1',
   grammar: [
     {
       tag: 'greetings',
@@ -123,7 +123,7 @@ export const A2 = unit({
   titleSw: 'Maombi na Maagizo',
   scene: 'asking for help, giving simple instructions at home and work',
   icon: 'thanks',
-  jica: 'JICA Ⅰ, Lesson 2 (2.1–2.7, p.11–27)',
+  ref: 'Textbook Ⅰ, Lesson 2 (2.1–2.7, p.11–27)',
   grammar: [
     {
       tag: 'imperative',

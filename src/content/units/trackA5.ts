@@ -8,7 +8,7 @@ export const A12 = unit({
   titleSw: 'Dharura',
   scene: 'accidents, theft, getting help fast',
   icon: 'siren',
-  jica: 'JICA Ⅱ, Lesson 12 (12.0 emergency p.165; 12.1 M-MI p.172; 12.2 causative p.192)',
+  ref: 'Textbook Ⅱ, Lesson 12 (12.0 emergency p.165; 12.1 M-MI p.172; 12.2 causative p.192)',
   grammar: [
     {
       tag: 'nc-m-mi',
@@ -105,7 +105,7 @@ export const A13 = unit({
   titleSw: 'M-Pesa na Posta',
   scene: 'sending money, parcels, dealing with phones and agents',
   icon: 'smartphone',
-  jica: 'JICA Ⅱ, Lesson 13 (13.0 post office p.207; 13.1 JI-MA p.210; 13.2 stative p.231)',
+  ref: 'Textbook Ⅱ, Lesson 13 (13.0 post office p.207; 13.1 JI-MA p.210; 13.2 stative p.231)',
   grammar: [
     {
       tag: 'nc-ji-ma',
@@ -204,7 +204,7 @@ export const A14 = unit({
   titleSw: 'Kwenye Simu',
   scene: 'phone calls, messages, keeping in touch',
   icon: 'phone',
-  jica: 'JICA Ⅱ, Lesson 14 (14.0 phone p.243; 14.1 reciprocal p.245; 14.2 U-N p.251)',
+  ref: 'Textbook Ⅱ, Lesson 14 (14.0 phone p.243; 14.1 reciprocal p.245; 14.2 U-N p.251)',
   grammar: [
     {
       tag: 'reciprocal',

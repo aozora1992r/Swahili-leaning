@@ -2,7 +2,7 @@ import type { ChoiceItem, GrammarNote, QuickItem, Sentence, Track, Unit, VocabIt
 
 /**
  * Compact authoring helpers. All learning content in this app is ORIGINAL;
- * JICA textbook references point to where the topic is covered, without copying text.
+ * Textbook references point to where the topic is covered, without copying text.
  *
  * Line formats (one item per line, fields separated by " | "):
  *   V: sw | en | exampleSw | exampleEn | nounClass | note
@@ -72,7 +72,7 @@ export function unit(u: {
   titleSw: string;
   scene: string;
   icon: string;
-  jica: string;
+  ref: string;
   grammar: GrammarNote[];
   vocab: VocabItem[];
   sentences: Sentence[];

@@ -10,7 +10,7 @@ export const B1 = unit({
   titleSw: 'Ambaye, ambacho…',
   scene: 'describing people and things in longer sentences',
   icon: 'link',
-  jica: 'Beyond the JICA books (builds on Ⅰ 3.2.13 relatives)',
+  ref: 'Beyond the textbooks (builds on Ⅰ 3.2.13 relatives)',
   grammar: [
     {
       tag: 'relative-amba',
@@ -67,7 +67,7 @@ export const B2 = unit({
   titleSw: 'Alisema kwamba…',
   scene: 'retelling what people said, linking ideas smoothly',
   icon: 'chat',
-  jica: 'Beyond the JICA books',
+  ref: 'Beyond the textbooks',
   grammar: [
     {
       tag: 'reported-speech',
@@ -134,7 +134,7 @@ export const B3 = unit({
   titleSw: 'Sheng',
   scene: 'understanding young people, matatu crews and social media in Nairobi',
   icon: 'listen',
-  jica: 'Not in the JICA books — Nairobi street language',
+  ref: 'Not in the textbooks — Nairobi street language',
   grammar: [
     {
       tag: 'sheng',
@@ -196,7 +196,7 @@ export const C1 = unit({
   titleSw: 'Habari: Siasa na Uchumi',
   scene: 'radio and TV news about government, prices and jobs',
   icon: 'news',
-  jica: 'Beyond the JICA books — use with BBC Swahili / DW Kiswahili / NHK Swahili',
+  ref: 'Beyond the textbooks — use with BBC Swahili / DW Kiswahili / NHK Swahili',
   grammar: [
     {
       tag: 'news-vocab',
@@ -260,7 +260,7 @@ export const C2 = unit({
   titleSw: 'Habari: Jamii na Hali ya Hewa',
   scene: 'weather reports, floods and drought, health and education news',
   icon: 'weather',
-  jica: 'Beyond the JICA books — use with BBC Swahili / DW Kiswahili',
+  ref: 'Beyond the textbooks — use with BBC Swahili / DW Kiswahili',
   grammar: [
     {
       tag: 'news-vocab',
@@ -319,7 +319,7 @@ export const C3 = unit({
   titleSw: 'Methali',
   scene: 'speeches, sermons, elders, and opinions on radio talk shows',
   icon: 'owl',
-  jica: 'Beyond the JICA books',
+  ref: 'Beyond the textbooks',
   grammar: [
     {
       tag: 'methali',

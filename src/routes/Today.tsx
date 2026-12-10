@@ -45,8 +45,8 @@ function Onboarding({ onDone }: { onDone: () => void }) {
           <div className="flex flex-col gap-2">
             {[
               { id: 'A1', t: 'Unit 1 — refresh everything (recommended)', d: 'Lessons are quick; use “Test out” to skip what you know.' },
-              { id: 'A7', t: 'Unit 7 — start of JICA Book Ⅱ', d: 'If Book Ⅰ still feels solid.' },
-              { id: 'B1', t: 'Track B — B1', d: 'If all 14 JICA lessons feel comfortable.' },
+              { id: 'A7', t: 'Unit 7 — start of Book Ⅱ', d: 'If Book Ⅰ still feels solid.' },
+              { id: 'B1', t: 'Track B — B1', d: 'If all 14 textbook lessons feel comfortable.' },
             ].map((o) => (
               <button key={o.id} onClick={() => setStart(o.id)} className={`option ${start === o.id ? 'option-selected' : ''}`}>
                 <div>{o.t}</div>

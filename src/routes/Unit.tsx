@@ -107,7 +107,7 @@ export default function UnitPage() {
           <button className="btn-ghost text-sm" onClick={() => setLessonAI(true)}>
             <IconText name="bot">AI tutor lesson on this unit</IconText>
           </button>
-          <div className="text-xs text-slate-500"><IconText name="book" size={14}>{unit.jica}</IconText></div>
+          <div className="text-xs text-slate-500"><IconText name="book" size={14}>{unit.ref}</IconText></div>
         </div>
 
         <h2 className="text-lg font-black">Grammar, simply</h2>
