@@ -31,4 +31,9 @@ npm run build    # type-check + production build (dist/)
 `dist/` is a static site with relative paths and a hash router, so it can be hosted on GitHub Pages, Vercel, Netlify and similar.
 
 ## Install on iPhone
-Open the hosted URL in Safari, then Share → **Add to Home Screen**. The app runs full-screen and works offline after the first visit.
+Live app: **https://aozora1992r.github.io/Swahili-leaning/**
+
+Open it in Safari, then Share → **Add to Home Screen**. The app runs full-screen and works offline after the first visit.
+
+## Deployment
+Each push to the default branch runs `.github/workflows/deploy-pages.yml` (test → build → GitHub Pages). One-time setup: Settings → Pages → Source = **GitHub Actions**.
