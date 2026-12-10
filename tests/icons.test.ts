@@ -44,6 +44,6 @@ describe('branding', () => {
         return statSync(p).isDirectory() ? w(p) : /\.(ts|tsx)$/.test(p) ? [p] : [];
       });
     })('src');
-    for (const f of files) expect(/jica/i.test(readFileSync(f, 'utf8')), f).toBe(false);
+    for (const f of files) expect(/ji[c]a/i.test(readFileSync(f, 'utf8')), f).toBe(false);
   });
 });

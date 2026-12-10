@@ -3,7 +3,7 @@
 An iPhone-first PWA for learning Swahili from A2 to B2, focused on **listening and speaking** for everyday life in Kenya.
 
 - Design document (Japanese): [`docs/DESIGN.md`](docs/DESIGN.md)
-- Grammar sequence follows JICA *スワヒリ語Ⅰ・Ⅱ*. The app shows lesson and page references only; every explanation, example and vocabulary item in the app is original.
+- Grammar sequence follows a standard two-volume Swahili textbook. The app shows lesson and page references only; every explanation, example and vocabulary item in the app is original.
 
 | Today | Lesson (speak) | Review | Conversation | Grammar | Progress |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@ An iPhone-first PWA for learning Swahili from A2 to B2, focused on **listening a
 
 ## Features
 - **Today's plan**: 4 rings (Review, Lesson, Listen, Speak), about 30 minutes a day, with XP, streak and streak freezes, daily quests and a chest, badges, a ghost league, and a CEFR meter.
-- **Daily Lesson**: 20 units (Track A = JICA lessons 1–14, Track B = B1, Track C = news and proverbs). Exercises: listen-and-choose, listening gap-fill, dictation, sentence building, oral production, and timed quick response. Mistakes come back as drills on later days.
+- **Daily Lesson**: 20 units (Track A = textbook lessons 1–14, Track B = B1, Track C = news and proverbs). Exercises: listen-and-choose, listening gap-fill, dictation, sentence building, oral production, and timed quick response. Mistakes come back as drills on later days.
 - **Flashcards**: FSRS spaced repetition, audio first (listen → meaning, English → say it, cloze). New cards per day are adjustable (default 15).
 - **Conversation Partner**: 9 Kenyan scenarios (matatu, sokoni, M-Pesa, hospitali, …).
 - **Shadowing**, and an **Immersion** list of NHK, BBC, DW, VOA, Easy Swahili and more, with spoken or written summaries.
