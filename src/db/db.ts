@@ -61,6 +61,7 @@ export function defaultProfile(): Profile {
     totalXp: 0,
     testedOut: [],
     reminderTime: '07:30',
+    sfx: true,
     badges: [],
     scenariosDone: [],
     perfectDays: 0,

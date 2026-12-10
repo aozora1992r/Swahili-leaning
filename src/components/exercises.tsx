@@ -5,6 +5,7 @@ import { evaluateSpeech, geminiReady, type SpeechEval } from '../ai/service';
 import type { Recording } from '../audio/recorder';
 import type { Exercise } from '../types';
 import { IconText } from './Icon';
+import { playSfx } from '../audio/sfx';
 
 export type Result = 'correct' | 'close' | 'wrong' | 'skip';
 
@@ -23,6 +24,9 @@ function Feedback({ result, children, onNext }: { result: Result; children?: Rea
         : result === 'skip'
           ? 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100'
           : 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-100';
+  useEffect(() => {
+    if (result !== 'skip') playSfx(result === 'correct' ? 'correct' : result === 'close' ? 'close' : 'wrong');
+  }, [result]);
   const title = result === 'correct' ? ['Safi sana!', 'Hongera!', 'Vizuri!', 'Poa!'][Math.floor(Math.random() * 4)] : result === 'close' ? 'Almost!' : result === 'skip' ? 'Keep going' : 'Not quite';
   return (
     <div className={`animate-rise safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-3xl p-5 ${style}`}>

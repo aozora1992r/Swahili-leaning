@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, exportBackup, importBackup, updateProfile } from '../db/db';
 import { listModels, pickModels } from '../ai/gemini';
 import { speak, swahiliVoice } from '../audio/tts';
+import { playSfx, setSfxEnabled } from '../audio/sfx';
 import { GOALS } from '../game/xp';
 import { TARGETS, type HandoffTarget } from '../ai/handoff';
 import { TopBar } from '../components/ui';
@@ -179,6 +180,20 @@ export default function SettingsPage() {
           <label className="text-sm font-bold">New cards per day: {p.newPerDay}</label>
           <input type="range" min={5} max={50} step={5} value={p.newPerDay} onChange={(e) => updateProfile({ newPerDay: Number(e.target.value) })} />
           <p className="text-[11px] text-slate-500">15 is recommended for 30 min/day. Each new card creates several reviews over the next month — 50/day soon means hundreds of reviews daily.</p>
+          <label className="flex items-center justify-between gap-3 text-sm font-bold">
+            <IconText name="volume">Sound effects (right / wrong)</IconText>
+            <input
+              type="checkbox"
+              className="h-5 w-5 accent-kanga-500"
+              checked={p.sfx !== false}
+              onChange={(e) => {
+                updateProfile({ sfx: e.target.checked });
+                setSfxEnabled(e.target.checked);
+                if (e.target.checked) playSfx('correct');
+              }}
+            />
+          </label>
+          <p className="-mt-2 text-[11px] text-slate-500">On iPhone, effects are silent while the ring/silent switch is on.</p>
         </section>
 
         <section className="card flex flex-col gap-3 p-4">

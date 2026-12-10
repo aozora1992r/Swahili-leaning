@@ -203,6 +203,8 @@ export interface Profile {
   totalXp: number;
   testedOut: string[];
   reminderTime: string;
+  /** Sound effects on answers (default on). */
+  sfx?: boolean;
   badges: string[];
   scenariosDone: string[];
   perfectDays: number;

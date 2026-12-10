@@ -7,6 +7,7 @@ import { bump, counts, rateCard, reviewQueue, type Gain } from '../db/actions';
 import { previewIntervals, State } from '../srs/fsrs';
 import { AudioButton, Celebration, Empty, ProgressBar, RecordButton, TopBar, useAudioAvailable } from '../components/ui';
 import { XP } from '../game/xp';
+import { playSfx } from '../audio/sfx';
 import type { CardRow } from '../types';
 import { Icon, IconText } from '../components/Icon';
 
@@ -137,6 +138,7 @@ function Session() {
 
   const onRate = async (g: Grade) => {
     const card = queue[idx];
+    playSfx(g === Rating.Again ? 'wrong' : g === Rating.Hard ? 'close' : 'correct');
     const updated = await rateCard(card, g, modeFor(card));
     const n = done + 1;
     setDone(n);

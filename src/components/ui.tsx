@@ -5,6 +5,7 @@ import { db } from '../db/db';
 import { speak, stopAudio, swahiliVoice, playBlob } from '../audio/tts';
 import { Recorder, type Recording } from '../audio/recorder';
 import { Icon, IconText } from './Icon';
+import { playSfx } from '../audio/sfx';
 
 /* ───────────── Audio availability ───────────── */
 
@@ -194,6 +195,7 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
 }
 
 export function Celebration({ icon = 'party', title, lines, onClose, cta = 'Continue' }: { icon?: string; title: string; lines: ReactNode[]; onClose: () => void; cta?: string }) {
+  useEffect(() => playSfx('complete'), []);
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-gradient-to-b from-kanga-500 to-kanga-700 p-6 text-white">
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">

@@ -3,6 +3,9 @@ import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-do
 import { requestPersistence } from './db/db';
 import { startOfDay } from './db/actions';
 import { purgeLegacyAudio } from './audio/tts';
+import { setSfxEnabled, unlockSfxOnFirstTap } from './audio/sfx';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from './db/db';
 import { Toast } from './components/ui';
 import { Icon } from './components/Icon';
 import TodayPage from './routes/Today';
@@ -57,7 +60,10 @@ function BottomNav() {
 
 export default function App() {
   const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
+  const sfxOn = useLiveQuery(() => db.profile.get('me').then((p) => p?.sfx !== false), []);
+  useEffect(() => setSfxEnabled(sfxOn !== false), [sfxOn]);
   useEffect(() => {
+    unlockSfxOnFirstTap();
     requestPersistence();
     purgeLegacyAudio().catch(() => {});
     startOfDay().then((r) => {
