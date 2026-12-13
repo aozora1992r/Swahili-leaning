@@ -1,3 +1,4 @@
+import { tableForm } from '../audio/clips';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -24,7 +25,7 @@ function GrammarCard({ g, onAsk }: { g: GrammarNote; onAsk: (g: GrammarNote) => 
         <div className="overflow-hidden rounded-xl ring-1 ring-slate-200 dark:ring-slate-700">
           {g.table.map(([a, b], i) => (
             <div key={i} className={`flex items-center gap-2 px-3 py-2 text-sm ${i % 2 ? 'bg-slate-50 dark:bg-slate-800/60' : ''}`}>
-              <AudioButton text={a.split('/')[0].split('→')[0].replace(/\(.*\)/, '').trim()} size="sm" />
+              <AudioButton text={tableForm(a)} size="sm" />
               <span className="flex-1 font-semibold">{a}</span>
               <span className="text-slate-500">{b}</span>
             </div>

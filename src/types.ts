@@ -2,7 +2,7 @@
 
 export type Track = 'A' | 'B' | 'C';
 export type Skill = 'review' | 'lesson' | 'listen' | 'speak';
-export type CardSource = 'lesson' | 'conversation' | 'immersion' | 'ai' | 'manual';
+export type CardSource = 'lesson' | 'conversation' | 'immersion' | 'ai' | 'manual' | 'lookup';
 
 /** A phrase or word in the seed vocabulary (original content). */
 export interface VocabItem {
@@ -162,10 +162,27 @@ export interface DayRow {
 export interface ImmersionRow {
   id?: number;
   resourceId: string;
+  /** Set when the session was one episode of the stamp rally. */
+  videoId?: string;
   minutes: number;
   summary: string;
   score?: number;
   at: number;
+}
+
+/** A word the learner tapped because they didn't know it. */
+export interface LookupRow {
+  word: string; // lower-case, as tapped
+  meaning: string;
+  /** Dictionary form found locally (e.g. "kula" for "walikula"). */
+  base?: string;
+  note?: string;
+  context: string; // the sentence it appeared in
+  count: number;
+  firstAt: number;
+  lastAt: number;
+  /** Card id once it was added to flashcards. */
+  cardId?: string;
 }
 
 export interface AudioRow {

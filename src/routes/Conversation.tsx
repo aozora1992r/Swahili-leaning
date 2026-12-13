@@ -1,3 +1,4 @@
+import { TappableText } from '../components/lookup';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -96,6 +97,7 @@ function GeminiChat({ id }: { id: string }) {
       />
       <div className="px-4 text-xs text-slate-500">
         You are {s.userRole}. Goals: {s.goals.join(' · ')}
+        <div className="mt-1"><IconText name="search" size={12}>Tap any Swahili word to see its meaning and save it.</IconText></div>
       </div>
       <div className="flex flex-1 flex-col gap-3 px-4 py-3 pb-56">
         {msgs.map((m, i) => (
@@ -106,7 +108,7 @@ function GeminiChat({ id }: { id: string }) {
                   <AudioButton text={m.sw} size="sm" autoPlay={i === msgs.length - 1} />
                 </div>
               )}
-              <div className="font-semibold">{m.sw}</div>
+              <div className="font-semibold">{m.who === 'ai' ? <TappableText text={m.sw} /> : m.sw}</div>
               {m.who === 'ai' && m.en && showEn && <div className="text-sm text-slate-500">{m.en}</div>}
             </div>
             {m.correction && (

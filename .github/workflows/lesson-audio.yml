@@ -1,0 +1,73 @@
+name: Generate lesson audio
+
+# Pre-generates audio for every fixed Swahili text (Meta MMS-TTS, free, no API key),
+# commits it to public/audio, then redeploys GitHub Pages.
+on:
+  push:
+    branches: [claude/funny-feynman-botjdh, main]
+    paths:
+      - 'src/content/**'
+      - 'src/audio/clips.ts'
+      - 'scripts/gen_audio.py'
+      - 'scripts/export-lesson-texts.mjs'
+      - '.github/workflows/lesson-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: lesson-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Collect lesson texts
+        run: node scripts/export-lesson-texts.mjs build/lesson-texts.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install TTS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "transformers>=4.40" scipy numpy
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-mms-tts-swh
+      - name: Generate missing clips
+        run: python scripts/gen_audio.py build/lesson-texts.json public/audio
+      - name: Commit audio
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/audio
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No audio changes."
+            exit 0
+          fi
+          git commit -m "Update pre-generated lesson audio"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
+            sleep $((i * 5))
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # Pushes made with GITHUB_TOKEN don't start other workflows, so ask for a deploy explicitly.
+      - name: Redeploy Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref "$GITHUB_REF_NAME"

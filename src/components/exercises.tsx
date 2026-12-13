@@ -1,3 +1,4 @@
+import { looksEnglish } from '../audio/clips';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AudioButton, RecordButton } from './ui';
 import { matchAnswer, normalize, wordDiff } from '../lib/match';
@@ -344,8 +345,7 @@ function Choose({ ex, onResult }: Props & { ex: Extract<Exercise, { kind: 'choos
   const [checked, setChecked] = useState(false);
   const ok = sel === it.answer;
   const correctText = it.options[it.answer];
-  const looksEnglish = /\b(the|is|are|a|an|or|of|to|pm|am|you|it|and|has|have|been|here|there|according|because|small|money|town|house|car|drought|inflation|injured|unreachable|chemist)\b|\d/i.test(correctText);
-  const swahiliAnswer = looksEnglish ? '' : correctText;
+  const swahiliAnswer = looksEnglish(correctText) ? '' : correctText;
   return (
     <Prompt kind="Grammar · choose">
       <div className="card p-5 text-lg font-bold">{it.prompt}</div>

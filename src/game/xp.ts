@@ -11,6 +11,7 @@ export const XP = {
   listenPerMin: 2,
   shadowSentence: 1,
   immersionSummary: 8,
+  stampRallyComplete: 40,
   conversationImport: 10,
   perfectDay: 20,
   chest: 15,

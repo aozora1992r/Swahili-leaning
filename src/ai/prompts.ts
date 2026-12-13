@@ -146,3 +146,9 @@ Return ONLY JSON:
  "fixes":[{"said":"","correct":"","grammar":"<tag>","note":""}],"questions":["<3 simple Swahili follow-up questions about the topic>"],
  "new_words":[{"sw":"","en":""}]}`;
 }
+
+/** Tap-to-translate fallback when a word isn't in the offline dictionary. */
+export function wordLookupPrompt(word: string, sentence: string): string {
+  return `A learner of Kenyan Swahili (A2) tapped the word "${word}" in this sentence: "${sentence}".
+Reply with JSON only: {"base":"<dictionary form, verbs as ku-infinitive>","meaning":"<short English meaning in this context>","note":"<how the word is built, e.g. wa- they · -li- past · -la eat; or empty>"}`;
+}

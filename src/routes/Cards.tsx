@@ -12,6 +12,7 @@ import { applySwaLog } from '../db/actions';
 import { isKnown } from '../srs/fsrs';
 import { dayKey } from '../lib/date';
 import { IconText } from '../components/Icon';
+import { UnknownWords } from '../components/lookup';
 
 export default function CardsPage() {
   const [words, setWords] = useState('');
@@ -20,6 +21,8 @@ export default function CardsPage() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState('');
+  const [tab, setTab] = useState<'deck' | 'unknown'>(() => (location.hash.includes('unknown') ? 'unknown' : 'deck'));
+  const unknownCount = useLiveQuery(() => db.lookups.filter((r) => !r.cardId).count(), []);
   const ready = useLiveQuery(() => geminiReady(), []);
   const cards = useLiveQuery(() => db.cards.orderBy('createdAt').reverse().toArray(), []);
   const today = useLiveQuery(async () => {
@@ -51,8 +54,25 @@ export default function CardsPage() {
 
   return (
     <div>
-      <TopBar title="Flashcard Creator" />
+      <TopBar title="Flashcards" />
       <div className="flex flex-col gap-4 px-4">
+        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 text-sm font-bold dark:bg-slate-800" role="tablist">
+          {(['deck', 'unknown'] as const).map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              className={`rounded-xl py-2 ${tab === t ? 'bg-white shadow dark:bg-slate-900' : 'text-slate-500'}`}
+              onClick={() => setTab(t)}
+            >
+              {t === 'deck' ? 'Deck & creator' : `Unknown words${unknownCount ? ` (${unknownCount})` : ''}`}
+            </button>
+          ))}
+        </div>
+        {tab === 'unknown' ? (
+          <UnknownWords />
+        ) : (
+          <>
         <section className="card flex flex-col gap-3 p-4">
           <h2 className="font-black"><IconText name="bot">Make cards with AI</IconText></h2>
           <p className="text-sm text-slate-500">
@@ -113,6 +133,8 @@ export default function CardsPage() {
             {!shown.length && <div className="p-4 text-sm text-slate-500">No cards yet.</div>}
           </div>
         </section>
+          </>
+        )}
       </div>
     </div>
   );

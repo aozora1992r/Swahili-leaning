@@ -31,6 +31,19 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
+        // Lesson audio is not precached (~1300 clips): each clip is cached the first time it plays.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('/audio/manifest.json'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'lesson-audio-manifest', networkTimeoutSeconds: 4 },
+          },
+          {
+            urlPattern: ({ url }) => /\/audio\/[a-z0-9]+\.m4a$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'lesson-audio', expiration: { maxEntries: 3000 }, cacheableResponse: { statuses: [200] } },
+          },
+        ],
       },
     }),
   ],

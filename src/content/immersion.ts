@@ -1,3 +1,5 @@
+import videosJson from './videos.json';
+
 /** Listening resources (links only). CEFR tags are approximate. */
 export interface Resource {
   id: string;
@@ -8,9 +10,27 @@ export interface Resource {
   note: string;
   minutes: number; // typical length
   mode: 'intensive' | 'extensive';
+  /** Individual episodes for the stamp rally (YouTube sources). */
+  videos?: Video[];
 }
 
-const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+export interface Video {
+  id: string; // YouTube video id
+  title: string;
+  minutes: number;
+}
+
+type PlaylistData = Record<string, { playlist: string; videos: Video[] }>;
+const PL = videosJson as PlaylistData;
+
+/** Playlist URL plus its episodes, from src/content/videos.json (refresh with scripts/yt.py). */
+function yt(id: string): Pick<Resource, 'url' | 'videos'> {
+  const p = PL[id];
+  return { url: `https://www.youtube.com/playlist?list=${p.playlist}`, videos: p.videos };
+}
+
+export const watchUrl = (v: Video) => `https://www.youtube.com/watch?v=${v.id}`;
+export const thumbUrl = (v: Video) => `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;
 
 export const RESOURCES: Resource[] = [
   {
@@ -18,39 +38,39 @@ export const RESOURCES: Resource[] = [
     title: 'Easy Swahili (Easy Languages)',
     level: 'A2',
     kind: 'video',
-    url: yt('Easy Swahili Easy Languages'),
-    note: 'Street interviews in Kenya/Tanzania about food, family, school, holidays. Swahili + English subtitles burned in — great for natural replies and rhythm. 5–10 min.',
-    minutes: 8,
+    ...yt('easy-swahili'),
+    note: 'Street interviews in Kenya about food, idioms, everyday life. Swahili + English subtitles — great for natural replies and rhythm.',
+    minutes: 6,
     mode: 'intensive',
   },
   {
     id: 'abdulkarim',
-    title: 'Kiswahili With Abdulkarim — A2 Listening',
+    title: 'Kiswahili With Abdulkarim — Dialogue Series',
     level: 'A2',
-    kind: 'podcast',
-    url: yt('Kiswahili With Abdulkarim Swahili A2 listening'),
-    note: 'Mombasa-born teacher. CEFR-levelled podcasts: last weekend, future plans, hospital, market. Subtitled.',
-    minutes: 10,
-    mode: 'extensive',
+    kind: 'video',
+    ...yt('abdulkarim'),
+    note: 'Mombasa-born teacher. Short subtitled dialogues: ordering food, directions, market, doctor, taxi, hotel, airport.',
+    minutes: 5,
+    mode: 'intensive',
   },
   {
-    id: 'anisa',
-    title: 'Kiswahili With Anisa — slow conversations',
+    id: 'mimi-mercy',
+    title: 'Swahili with Mimi Mercy — Conversation & Listening',
     level: 'A2',
     kind: 'podcast',
-    url: yt('Kiswahili with Anisa'),
-    note: 'Slow, natural conversation podcasts with Swahili + English subtitles, followed by explanations of phrases. A1–A2 bridge.',
-    minutes: 12,
+    ...yt('mimi-mercy'),
+    note: 'Slow everyday conversations with English subtitles: greetings, phone calls, small talk, getting to know someone.',
+    minutes: 7,
     mode: 'extensive',
   },
   {
     id: 'swahilipod101',
-    title: 'SwahiliPod101 — Listening Practice',
+    title: 'SwahiliPod101 — Listening Practice (Beginner)',
     level: 'A2',
     kind: 'video',
-    url: yt('SwahiliPod101 Swahili listening practice'),
-    note: '2–3 min skits: listen without subtitles → with subtitles → quiz. Perfect for a quick intensive session.',
-    minutes: 3,
+    ...yt('swahilipod101'),
+    note: '2–3 min skits set in Kenya: listen without subtitles → with subtitles → quiz. Perfect for a quick intensive session.',
+    minutes: 2,
     mode: 'intensive',
   },
   {
@@ -58,19 +78,39 @@ export const RESOURCES: Resource[] = [
     title: 'BookBox — Swahili stories',
     level: 'A2',
     kind: 'story',
-    url: yt('BookBox Swahili'),
-    note: 'Animated folk tales with karaoke-style subtitles. Understand Swahili through pictures without a dictionary.',
+    ...yt('bookbox'),
+    note: 'Animated stories with karaoke-style subtitles. Understand Swahili through pictures without a dictionary.',
     minutes: 6,
     mode: 'extensive',
   },
   {
-    id: 'fairy-tales',
-    title: 'Swahili Fairy Tales / Edewcate Swahili',
+    id: 'swahilipod101-int',
+    title: 'SwahiliPod101 — Listening Practice (Intermediate)',
+    level: 'B1',
+    kind: 'video',
+    ...yt('swahilipod101-int'),
+    note: 'Longer skits at natural speed: apartments, the gym, school subjects, documents. Same 3-pass routine.',
+    minutes: 3,
+    mode: 'intensive',
+  },
+  {
+    id: 'abdulkarim-input',
+    title: 'Kiswahili With Abdulkarim — Comprehensible Input',
     level: 'B1',
     kind: 'story',
-    url: yt('Swahili Fairy Tales hadithi za kiswahili'),
+    ...yt('abdulkarim-input'),
+    note: 'Narratives and explanations in Swahili: folk stories, little words like “tu”, “kamwe”, “eti”.',
+    minutes: 7,
+    mode: 'extensive',
+  },
+  {
+    id: 'fairy-tales',
+    title: 'Swahili Fairy Tales',
+    level: 'B1',
+    kind: 'story',
+    ...yt('fairy-tales'),
     note: 'Full animated fables with expressive dialogue; everyday verbs and adjectives repeat often. Turn on English CC if needed.',
-    minutes: 12,
+    minutes: 11,
     mode: 'extensive',
   },
   {

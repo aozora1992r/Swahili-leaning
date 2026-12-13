@@ -1,3 +1,4 @@
+import { TappableText } from '../components/lookup';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db, getProfile } from '../db/db';
@@ -78,7 +79,7 @@ export default function ShadowPage() {
         <AudioButton key={s.sw} text={s.sw} autoPlay size="lg" />
         {showText || !audio.any ? (
           <>
-            <div className="text-2xl font-black">{s.sw}</div>
+            <div className="text-2xl font-black"><TappableText text={s.sw} /></div>
             <div className="text-slate-500">{s.en}</div>
           </>
         ) : (

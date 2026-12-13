@@ -1,9 +1,12 @@
 import { db, getProfile } from '../db/db';
 import { synthesize } from '../ai/gemini';
 import { hashStr } from '../lib/date';
+import { clipId } from './clips';
 
 /**
- * Audio priority: ① cached Gemini TTS ② generate with Gemini (if key) ③ device voice (sw) ④ none.
+ * Audio priority:
+ * ① cached Gemini clip ② pre-generated lesson clip (static file, no API) ③ generate with Gemini (if key)
+ * ④ device voice (sw) ⑤ none.
  */
 
 let current: HTMLAudioElement | null = null;
@@ -29,7 +32,50 @@ export function swahiliVoice(): SpeechSynthesisVoice | null {
   return voices.find((v) => /^sw(-|_|$)/i.test(v.lang)) ?? null;
 }
 
-export type AudioSource = 'cache' | 'gemini' | 'device' | 'none';
+export type AudioSource = 'cache' | 'library' | 'gemini' | 'device' | 'none';
+
+/* ───── Pre-generated clips (public/audio, made in GitHub Actions) ───── */
+
+let manifest: Promise<Set<string>> | null = null;
+
+function audioBase(): string {
+  return `${import.meta.env?.BASE_URL ?? './'}audio/`;
+}
+
+/** Ids of the clips that ship with the app. Loaded once; retried later if it failed (e.g. offline). */
+export function staticClips(): Promise<Set<string>> {
+  if (!manifest) {
+    manifest = fetch(`${audioBase()}manifest.json`)
+      .then((r) => (r.ok ? r.json() : { ids: [] }))
+      .then((m: { ids?: string[] }) => new Set(m.ids ?? []))
+      .catch(() => {
+        manifest = null;
+        return new Set<string>();
+      });
+  }
+  return manifest;
+}
+
+/** Test hook. */
+export function resetStaticClips() {
+  manifest = null;
+}
+
+async function staticBlob(text: string): Promise<Blob | null> {
+  const id = clipId(text);
+  if (!(await staticClips()).has(id)) return null;
+  try {
+    const r = await fetch(`${audioBase()}${id}.m4a`);
+    return r.ok ? await r.blob() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Fetch upcoming lesson clips in the background (static files only — never uses the API). */
+export function warmStatic(texts: string[]): void {
+  for (const t of texts) void staticBlob(t);
+}
 
 export async function audioAvailability(): Promise<{ gemini: boolean; device: boolean }> {
   const p = await getProfile();
@@ -60,11 +106,13 @@ function blockTts(minutes: number) {
   localStorage.setItem(BLOCK_KEY, String(Date.now() + minutes * 60000));
 }
 
-async function getBlob(text: string, allowGenerate: boolean): Promise<{ blob: Blob | null; source: AudioSource }> {
+export async function getBlob(text: string, allowGenerate: boolean): Promise<{ blob: Blob | null; source: AudioSource }> {
   const p = await getProfile();
   const key = audioKey(text, p.geminiVoice);
   const cached = await db.audio.get(key);
   if (cached) return { blob: cached.blob, source: 'cache' };
+  const lib = await staticBlob(text);
+  if (lib) return { blob: lib, source: 'library' };
   if (!allowGenerate || p.aiMode !== 'gemini' || !p.geminiKey || !p.geminiTtsModel) return { blob: null, source: 'none' };
   if (ttsProblem().kind === 'limit') return { blob: null, source: 'none' };
   if (!inflight.has(key)) {
@@ -133,15 +181,4 @@ export async function speak(text: string, opts: { rate?: number } = {}): Promise
     return 'device';
   }
   return 'none';
-}
-
-/** Warm the cache for upcoming items (fire-and-forget, sequential to respect free-tier limits). */
-export async function prefetch(texts: string[]): Promise<void> {
-  for (const t of texts) {
-    try {
-      await getBlob(t, true);
-    } catch {
-      return;
-    }
-  }
 }

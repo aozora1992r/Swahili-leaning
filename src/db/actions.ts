@@ -6,7 +6,7 @@ import { reconcileStreak, recordActive } from '../game/streak';
 import { XP } from '../game/xp';
 import { newlyEarned, type Badge, type BadgeStats } from '../game/badges';
 import { isKnown, newCardRow, reviewCard } from '../srs/fsrs';
-import type { CardRow, CardSource, DayRow, ErrorRow, Profile, QuestMetric, Skill, VocabItem } from '../types';
+import type { CardRow, CardSource, DayRow, ErrorRow, LookupRow, Profile, QuestMetric, Skill, VocabItem } from '../types';
 import type { SwaLog } from '../ai/swaLog';
 import { vid } from '../content/helpers';
 import { nextUnit } from '../content';
@@ -115,6 +115,27 @@ export async function bump(patch: DayPatch, ring?: Skill, database: SafariDB = d
   await updateProfile(changes, database);
   const badges = await checkBadges(database);
   return { xp: addXp, streakExtended, perfectDay, questsDone, badges };
+}
+
+/* ───────────── Listen stamp rally ───────────── */
+
+/** Stamp one episode as watched. Returns the XP gained and whether the whole set is now stamped. */
+export async function stampVideo(
+  resourceId: string,
+  video: { id: string; minutes: number },
+  allIds: string[],
+  extra: { summary?: string; score?: number; minutes?: number } = {},
+  database: SafariDB = db,
+): Promise<{ gain: Gain; complete: boolean; already: boolean }> {
+  const before = new Set((await database.immersion.where('resourceId').equals(resourceId).toArray()).map((r) => r.videoId).filter(Boolean));
+  const already = before.has(video.id);
+  const minutes = extra.minutes ?? video.minutes;
+  await database.immersion.add({ resourceId, videoId: video.id, minutes, summary: extra.summary ?? '', score: extra.score, at: Date.now() });
+  before.add(video.id);
+  const complete = !already && allIds.every((id) => before.has(id));
+  const xp = Math.round(minutes * XP.listenPerMin) + (complete ? XP.stampRallyComplete : 0);
+  const gain = await bump({ listenMin: minutes, xp }, 'listen', database);
+  return { gain, complete, already };
 }
 
 export async function openChest(database: SafariDB = db): Promise<number> {
@@ -313,4 +334,57 @@ export async function checkBadges(database: SafariDB = db): Promise<Badge[]> {
   const earned = newlyEarned(await badgeStats(database), p.badges);
   if (earned.length) await updateProfile({ badges: [...p.badges, ...earned.map((b) => b.id)] }, database);
   return earned;
+}
+
+/* ───────────── Unknown words (tap-to-translate) ───────────── */
+
+export function lookupKey(word: string): string {
+  return word.toLowerCase().replace(/[^a-z'-]/g, '');
+}
+
+/** Remember a tapped word (count goes up each time it is tapped again). */
+export async function recordLookup(
+  word: string,
+  context: string,
+  found: { meaning?: string; base?: string; note?: string } = {},
+  database: SafariDB = db,
+): Promise<LookupRow> {
+  const key = lookupKey(word);
+  const now = Date.now();
+  const prev = await database.lookups.get(key);
+  const row: LookupRow = {
+    word: key,
+    meaning: found.meaning || prev?.meaning || '',
+    base: found.base || prev?.base,
+    note: found.note || prev?.note,
+    context: context || prev?.context || '',
+    count: (prev?.count ?? 0) + 1,
+    firstAt: prev?.firstAt ?? now,
+    lastAt: now,
+    cardId: prev?.cardId,
+  };
+  await database.lookups.put(row);
+  return row;
+}
+
+export async function updateLookup(word: string, patch: Partial<LookupRow>, database: SafariDB = db): Promise<void> {
+  await database.lookups.update(lookupKey(word), patch);
+}
+
+/** Turn a tapped word into a flashcard (introduced right away, so it shows up in today's review). */
+export async function lookupToCard(word: string, database: SafariDB = db): Promise<string | null> {
+  const row = await database.lookups.get(lookupKey(word));
+  if (!row) return null;
+  // The card shows the word as it was heard; the dictionary form goes in the note.
+  const id = vid(row.word);
+  const base = row.base && row.base !== row.word ? `from ${row.base}` : '';
+  const note = [base, row.note].filter(Boolean).join(' · ') || undefined;
+  await addCards(
+    [{ id, sw: row.word, en: row.meaning || '(meaning to check)', exSw: row.context || undefined, note }],
+    'lookup',
+    { introduce: true },
+    database,
+  );
+  await database.lookups.update(row.word, { cardId: id });
+  return id;
 }

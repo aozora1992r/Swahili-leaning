@@ -5,7 +5,7 @@ import {
   Repeat, Send, Settings, ShoppingBasket, Smartphone, Snowflake, Sparkles, Square, Star, Sun, Timer, TreePalm, Trophy, Turtle, TriangleAlert,
   Users, UsersRound, Volume2, X, XCircle, Brain, BookOpen, BookText, Briefcase, Coffee, Footprints, Ghost, Hourglass, Bird, Dumbbell,
   Mountain, Target, Siren, Play, Moon, Music, Headphones, Languages, Library, ClipboardPaste, ListChecks, MessageSquare,
-  Rocket, User, FastForward, type LucideIcon,
+  Rocket, User, FastForward, Stamp, ExternalLink, BookmarkPlus, Search, type LucideIcon,
 } from 'lucide-react';
 
 /** Every icon the app uses, by name. Content files refer to icons by these names. */
@@ -27,7 +27,7 @@ export const ICONS = {
   bus: Bus, home: House, hospital: Hospital, siren: Siren, phone: Phone, smartphone: Smartphone, coffee: Coffee, briefcase: Briefcase,
   chat: MessageSquare, news: Newspaper, weather: CloudSun, owl: Bird, parrot: Bird, radio: Radio, video: Clapperboard, book: BookText, palm: TreePalm,
   school: GraduationCap, library: Library, languages: Languages, music: Music, moon: Moon, armchair: Armchair, piggy: PiggyBank, diamond: Diamond,
-  fast: FastForward, calendarSimple: Calendar, tasks: ListChecks,
+  fast: FastForward, calendarSimple: Calendar, tasks: ListChecks, stamp: Stamp, external: ExternalLink, addCard: BookmarkPlus, search: Search,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

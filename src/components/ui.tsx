@@ -2,16 +2,24 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getProfile } from '../db/db';
-import { speak, stopAudio, swahiliVoice, playBlob, ttsProblem } from '../audio/tts';
+import { speak, stopAudio, swahiliVoice, playBlob, ttsProblem, staticClips } from '../audio/tts';
 import { Recorder, micErrorMessage, type Recording } from '../audio/recorder';
 import { Icon, IconText } from './Icon';
 import { playSfx } from '../audio/sfx';
 
 /* ───────────── Audio availability ───────────── */
 
-export function useAudioAvailable(): { any: boolean; gemini: boolean; device: boolean } {
+export function useAudioAvailable(): { any: boolean; gemini: boolean; device: boolean; library: boolean } {
   const profile = useLiveQuery(() => db.profile.get('me'), []);
   const [device, setDevice] = useState(() => !!swahiliVoice());
+  const [library, setLibrary] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    staticClips().then((s) => alive && setLibrary(s.size > 0));
+    return () => {
+      alive = false;
+    };
+  }, []);
   useEffect(() => {
     if (typeof speechSynthesis === 'undefined') return;
     const on = () => setDevice(!!swahiliVoice());
@@ -20,7 +28,7 @@ export function useAudioAvailable(): { any: boolean; gemini: boolean; device: bo
     return () => speechSynthesis.removeEventListener?.('voiceschanged', on);
   }, []);
   const gemini = !!profile && profile.aiMode === 'gemini' && !!profile.geminiKey && !!profile.geminiTtsModel;
-  return { any: gemini || device, gemini, device };
+  return { any: gemini || device || library, gemini, device, library };
 }
 
 /* ───────────── Buttons ───────────── */

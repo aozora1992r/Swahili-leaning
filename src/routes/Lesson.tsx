@@ -1,3 +1,4 @@
+import { warmStatic } from '../audio/tts';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { db } from '../db/db';
@@ -32,6 +33,20 @@ function aiUnit(base: Unit, data: any): Unit {
       .filter((c: any) => c?.prompt && Array.isArray(c.options) && c.options.length === 4 && Number.isInteger(c.answer))
       .map((c: any) => ({ prompt: c.prompt, options: c.options.map(String), answer: c.answer, explain: c.explain ?? '', tag: c.tag || base.grammar[0].tag })),
   };
+}
+
+/** The main Swahili text an exercise plays. */
+function exText(ex: Exercise): string {
+  switch (ex.kind) {
+    case 'intro':
+      return ex.vocab.sw;
+    case 'choose':
+      return ex.item.audio ?? '';
+    case 'quick':
+      return ex.item.qSw;
+    default:
+      return ex.sw;
+  }
 }
 
 export default function LessonPage() {
@@ -79,7 +94,8 @@ export default function LessonPage() {
         }
         setQueue(exercises);
         setPhase('run');
-        // No prefetch: Gemini’s free voice quota is small, so clips are generated only when played.
+        // Warm the pre-generated clips (static files — no API calls). Gemini is used only on demand.
+        warmStatic(exercises.slice(0, 3).map(exText));
       } catch (e) {
         setErr((e as Error).message);
         setPhase('error');
@@ -89,6 +105,10 @@ export default function LessonPage() {
   }, [id, testOut, useAI]);
 
   const total = useMemo(() => queue.length, [queue]);
+  useEffect(() => {
+    const next = queue.slice(idx + 1, idx + 3);
+    if (next.length) warmStatic(next.map(exText));
+  }, [idx, queue]);
 
   if (!unit) return <div className="p-6">Unit not found.</div>;
 

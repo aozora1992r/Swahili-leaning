@@ -6,6 +6,7 @@ import type {
   ErrorRow,
   ImmersionRow,
   ImportRow,
+  LookupRow,
   Profile,
   ReviewLogRow,
   UnitProgressRow,
@@ -21,6 +22,7 @@ export class SafariDB extends Dexie {
   immersion!: Table<ImmersionRow, number>;
   audio!: Table<AudioRow, string>;
   imports!: Table<ImportRow, number>;
+  lookups!: Table<LookupRow, string>;
 
   constructor(name = 'kiswahili-safari') {
     super(name);
@@ -34,6 +36,10 @@ export class SafariDB extends Dexie {
       immersion: '++id, resourceId, at',
       audio: 'key',
       imports: '++id, at',
+    });
+    this.version(2).stores({
+      immersion: '++id, resourceId, videoId, at',
+      lookups: 'word, lastAt, count',
     });
   }
 }
@@ -96,7 +102,7 @@ export async function requestPersistence(): Promise<boolean> {
 
 /** Full JSON backup (audio cache excluded — it can be regenerated). */
 export async function exportBackup(database: SafariDB = db): Promise<string> {
-  const [profile, cards, reviewLogs, unitProgress, errors, days, immersion, imports] = await Promise.all([
+  const [profile, cards, reviewLogs, unitProgress, errors, days, immersion, imports, lookups] = await Promise.all([
     database.profile.toArray(),
     database.cards.toArray(),
     database.reviewLogs.toArray(),
@@ -105,11 +111,12 @@ export async function exportBackup(database: SafariDB = db): Promise<string> {
     database.days.toArray(),
     database.immersion.toArray(),
     database.imports.toArray(),
+    database.lookups.toArray(),
   ]);
   // Never put the API key in a backup file.
   const safeProfile = profile.map((p) => ({ ...p, geminiKey: '' }));
   return JSON.stringify(
-    { app: 'kiswahili-safari', version: 1, exportedAt: new Date().toISOString(), profile: safeProfile, cards, reviewLogs, unitProgress, errors, days, immersion, imports },
+    { app: 'kiswahili-safari', version: 1, exportedAt: new Date().toISOString(), profile: safeProfile, cards, reviewLogs, unitProgress, errors, days, immersion, imports, lookups },
     null,
     0,
   );
@@ -121,7 +128,7 @@ export async function importBackup(json: string, database: SafariDB = db): Promi
   const currentKey = (await database.profile.get('me'))?.geminiKey ?? '';
   await database.transaction(
     'rw',
-    [database.profile, database.cards, database.reviewLogs, database.unitProgress, database.errors, database.days, database.immersion, database.imports],
+    [database.profile, database.cards, database.reviewLogs, database.unitProgress, database.errors, database.days, database.immersion, database.imports, database.lookups],
     async () => {
       await Promise.all([
         database.profile.clear(),
@@ -132,6 +139,7 @@ export async function importBackup(json: string, database: SafariDB = db): Promi
         database.days.clear(),
         database.immersion.clear(),
         database.imports.clear(),
+        database.lookups.clear(),
       ]);
       await database.profile.bulkPut((data.profile ?? []).map((p: { geminiKey?: string }) => ({ ...p, geminiKey: p.geminiKey || currentKey })));
       await database.cards.bulkPut(data.cards ?? []);
@@ -141,6 +149,7 @@ export async function importBackup(json: string, database: SafariDB = db): Promi
       await database.days.bulkPut(data.days ?? []);
       await database.immersion.bulkPut(data.immersion ?? []);
       await database.imports.bulkPut(data.imports ?? []);
+      await database.lookups.bulkPut(data.lookups ?? []);
     },
   );
 }

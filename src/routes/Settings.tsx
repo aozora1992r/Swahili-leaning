@@ -237,6 +237,7 @@ export default function SettingsPage() {
         <section className="card flex flex-col gap-2 p-4 text-xs text-slate-500">
           <div className="font-bold text-slate-700 dark:text-slate-200">About</div>
           <p>Kiswahili Safari · listening & speaking for life in Kenya. Grammar units follow the order of a standard two-volume Swahili textbook (page references only); all explanations, examples and phrases in the app are original.</p>
+          <p>Lesson audio: pre-generated with Meta MMS-TTS (facebook/mms-tts-swh, CC-BY-NC 4.0). Videos in Listen open on YouTube and belong to their creators.</p>
           <p>Install: Safari → Share → “Add to Home Screen”.</p>
           <button
             className="mt-2 self-start text-rose-500 underline"
